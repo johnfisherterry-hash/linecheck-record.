@@ -10,6 +10,7 @@ on:
     paths: [".github/workflows/robot.yml"]
 permissions:
   contents: write
+  actions: write   # lets the robot start its own next run
 concurrency:
   group: robot
   cancel-in-progress: false
@@ -410,3 +411,10 @@ jobs:
           PUSH_TEST_EARLY: "0"
           # How often the robot saves and pushes the record (seconds, 180 = every 3 minutes). Phone alerts go out at once either way.
           COMMIT_SECONDS: "180"
+      # Start the next run as soon as this one ends (the 30-minute schedule above is only a backup).
+      # Skipped when a run is cancelled by hand, so a manual restart never makes two robots.
+      - name: Start next run
+        if: success() || failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/robot.yml/dispatches" -f ref=main
