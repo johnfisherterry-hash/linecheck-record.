@@ -406,5 +406,5 @@ jobs:
           SITE_URL: "https://rainbow-starburst-7561ad.netlify.app/"
           # "1" also sends alerts for TEST signals (EARLY and riskier rules that have not passed the gate; unproven). "0" = only CONFIRMED and rules that passed.
           PUSH_TEST_EARLY: "0"
-          # How often the robot saves and pushes the record (seconds). Phone alerts go out at once either way.
-          COMMIT_SECONDS: "600"
+          # How often the robot saves and pushes the record (seconds, 180 = every 3 minutes). Phone alerts go out at once either way.
+          COMMIT_SECONDS: "180"
