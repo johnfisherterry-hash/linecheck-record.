@@ -218,7 +218,7 @@ function saveAll(msg) {
   if (DRY) { log("DRY commit:", msg); return; }
   for (let i = 0; i < 4; i++) {
     try { execSync(`git add -A ${FILE} recent.json summary.json ${DIR} && (git diff --cached --quiet || git commit -q -m ${JSON.stringify(msg)})`, { stdio: "inherit", shell: "/bin/bash" });
-      execSync("git pull -q --rebase && git push -q", { stdio: "inherit" }); return; }
+      execSync("git pull -q --rebase -X theirs && git push -q", { stdio: "inherit" }); return; }
     catch (e) { log("push failed, retrying", e.message); try { execSync("git rebase --abort", { stdio: "ignore" }); } catch (_) {} execSync("sleep 3"); }
   }
 }
