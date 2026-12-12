@@ -1,0 +1,494 @@
+name: Confirmed 100 paper only
+on:
+  workflow_dispatch:
+    inputs:
+      checkpoint:
+        description: 'Optional paper-only session JSON to resume'
+        required: false
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: confirmed-100
+  cancel-in-progress: false
+jobs:
+  paper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 285
+    strategy:
+      max-parallel: 1
+      matrix:
+        part: [1, 2, 3]
+    steps:
+      - name: Resume paper session
+        if: matrix.part == 1
+        env:
+          SEED: ${{ inputs.checkpoint }}
+        run: |
+          if [ -n "$SEED" ]; then printf '%s' "$SEED" > paper100.json; fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        if: matrix.part > 1
+        with:
+          pattern: paper-session-*
+          merge-multiple: false
+      - name: Restore previous checkpoint
+        if: matrix.part > 1
+        run: cp "paper-session-$((${{ matrix.part }} - 1))/paper100.json" paper100.json
+      - name: Run simulation
+        run: |
+          cat > session-feeds.mjs <<'END_FILE'
+          const COINS = { BTC: "BTC-USD", ETH: "ETH-USD", SOL: "SOL-USD", XRP: "XRP-USD" };
+          const MARKETS = []; for (const m of [15, 5]) for (const a of Object.keys(COINS)) MARKETS.push([a, m]);
+          
+          const log = (...a) => console.log(new Date().toISOString(), ...a);
+          const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+          const UA = { "user-agent": "linecheck-record-robot" };
+          const getJSON = async (u, opt) => { const r = await fetch(u, { ...(opt || {}), headers: { ...UA, ...(opt?.headers || {}) }, signal: AbortSignal.timeout(8000) }); if (!r.ok) throw new Error(`${r.status} ${u}`); return r.json(); };
+          const parseList = (v) => { if (Array.isArray(v)) return v; try { return JSON.parse(v || "[]"); } catch (e) { return []; } };
+          const meta = (x) => { let m = x || {}; if (typeof m === "string") { try { m = JSON.parse(m); } catch (e) { m = {}; } } return m; };
+          const r2 = (x, d = 2) => x == null || !isFinite(x) ? null : +(+x).toFixed(d);
+          const iso = (ms) => new Date(ms).toISOString().replace(/\.\d+Z$/, "Z");
+          const winStart = (now, minutes) => Math.floor(now / (minutes * 60)) * minutes * 60;
+          function smartUp(m1, price, strike, minsLeft) {
+            if (!price || !strike || !m1 || m1.length < 61) return null;
+            const rows = m1.slice(-241), c = rows.map((r) => r[4]);
+            const lr = c.slice(1).map((b, i) => Math.log(b / c[i]));
+            const sd = (a) => { const m = a.reduce((s, x) => s + x, 0) / a.length; return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / (a.length - 1)); };
+            const s120 = sd(lr.slice(-120)), s30 = sd(lr.slice(-30));
+            let ws = 0, wr = 0; lr.forEach((r, i) => { const w = 0.94 ** (lr.length - 1 - i); ws += w; wr += w * r * r; });
+            const sew = Math.sqrt(wr / ws);
+            const hl = rows.slice(-60).map((r) => Math.log(r[2] / r[1]) ** 2);
+            const spk = Math.sqrt(hl.reduce((s, x) => s + x, 0) / hl.length / (4 * Math.log(2)));
+            if (!(s120 > 0 && sew > 0 && spk > 0 && s30 > 0)) return null;
+            const last = rows[rows.length - 1], clip = (x, a) => Math.max(-a, Math.min(a, x));
+            const sq = Math.sqrt(Math.max(minsLeft, 1 / 60)), sl = Math.sqrt(Math.max(minsLeft, 1)), d = price - strike;
+            const z = d / (s120 * price * sq), zew = d / (sew * price * sq), zpk = d / (spk * price * sq);
+            const vr = Math.log(Math.max(0.2, Math.min(5, s30 / s120)));
+            const pos = last[2] > last[1] ? (last[4] - last[1]) / (last[2] - last[1]) - 0.5 : 0;
+            const m1r = lr[lr.length - 1] / s120, m60 = lr.slice(-60).reduce((s, x) => s + x, 0) / (s120 * Math.sqrt(60));
+            const x = 1.7802 * clip(zew, 8) + 0.1414 * clip(zpk, 8) + 0.542 * clip(z, 8) * vr
+                    + (0.1771 * pos - 0.0711 * clip(m1r, 6) - 0.1293 * clip(m60, 6)) / sl - 0.0053;
+            return Math.min(0.999, Math.max(0.001, 1 / (1 + Math.exp(-x))));
+          }
+          
+          // ===== ENGINE CORE START — shared word for word by the page and the record robot. Change both together. =====
+          // The engine has no clock. On every tick it rebuilds a snapshot of each of the 8 markets from the live feeds and asks
+          // every rule "do your conditions hold right now?". A signal OPENS the moment they hold, stays LIVE while they hold,
+          // and CLOSES (with its reason) the moment they break. A lean flip closes the old signal and opens a new one on the other side.
+          const BANDS = [["STRONG DOWN", 0, 0.30], ["LEAN DOWN", 0.30, 0.45], ["NEUTRAL", 0.45, 0.55], ["LEAN UP", 0.55, 0.70], ["STRONG UP", 0.70, 1.01]];
+          const bandOf = (p) => BANDS.find(([, lo, hi]) => p >= lo && p < hi)[0];
+          const ENGINE = {minEdge: 0.02, minSure: {5: 0.5, 15: 0.75}, maxSpread: 0.02, minNear: 50, maxAgeSec: 5,
+            momSec: 120, distFrom: 120, distTo: 60, flowMin: 5, earlyThr: 0.60, defaultFeeRate: 0.05,
+            mid: {15: [4, 14], 5: [2, 4.5]}, earlier: {15: [13, 14], 5: [4, 4.5]}, revLevel: 0.85, revCheap: 0.20,
+            cooldownSec: 15, maxOpensPerWindow: 4};
+          // Time-left buckets (min left when a signal opened). The backtest sampled whole minutes inside each bucket.
+          const BUCKETS = {15: [["13–14", 12.5, 15], ["11–12", 10.5, 12.5], ["9–10", 8.5, 10.5], ["7–8", 6.5, 8.5], ["4–5", 3.5, 5.5]], 5: [["4–4.5", 3.5, 5], ["3–4", 2.5, 3.5], ["2–3", 1.5, 2.5]]};
+          const bucketOf = (minutes, left) => { const b = (BUCKETS[minutes] || []).find(([, lo, hi]) => left >= lo && left < hi); return b ? b[0] : `${Math.max(0, Math.round(left))} min (no bucket)`; };
+          // Input asks are sorted by ascending price. Bids are exit liquidity.
+          function askDepth(asks) {
+            if (!asks.length) return 0;
+            const limit = asks[0][0] + 0.05 + 1e-9;
+            return asks.reduce((sum, [p, size]) => p <= limit ? sum + p * size : sum, 0);
+          }
+          function pairAge(up, down, nowMs) {
+            if (!up?.received || !down?.received) return null;
+            return Math.max(0, nowMs - Math.min(up.received, down.received)) / 1000;
+          }
+          // One side of one market: price, model chance, fee, EV after fee, and whether it can be filled.
+          function sideCalc(book, sure, rate) {
+            const a = book?.ask ?? null, b = book?.bid ?? null, spread = a != null && b != null ? a - b : null, near = book?.near ?? 0;
+            const thin = a == null || b == null || spread < 0 || spread > ENGINE.maxSpread + 1e-9 || near < ENGINE.minNear, fe = a == null ? null : rate * a * (1 - a);
+            return {a, b, spread, near, thin, fe, sure, ev: a == null || sure == null ? null : sure - a - fe, askSize: book?.askSize ?? null};
+          }
+          // The gate every rule has to pass before it may fire live: positive edge after fees, positive in BOTH halves of the
+          // days with 30+ windows in each, and t >= 3 (many rules are tried, so a weaker t could be luck).
+          const gatePass = (r) => !!r && r.edge > 0 && r.e1 > 0 && r.e2 > 0 && r.n1 >= 30 && r.n2 >= 30 && r.t >= 3;
+          // [label, ok, reason it closes]
+          function earlyConds(x, side, thr) {
+            const up = side === "UP", s = up ? x.U : x.D;
+            return [["fresh data", x.fresh, "stale data (over 5 s)"],
+              ["lean on this side", s.sure != null && s.sure >= 0.5, "lean flipped"],
+              [`model ≥${Math.round(thr * 100)}%`, s.sure != null && s.sure >= thr, `model fell below ${Math.round(thr * 100)}%`],
+              ["momentum", x.mom != null && (up ? x.mom > 0 : x.mom < 0), "momentum turned"],
+              ["order flow", x.flow != null && (up ? x.flow > 0 : x.flow < 0), "order flow turned"],
+              [up ? "distance growing" : "distance shrinking", x.dPrev != null && (up ? x.dNow > x.dPrev : x.dNow < x.dPrev), up ? "distance stopped growing" : "distance stopped shrinking"],
+              ["EV > 0", s.ev != null && s.ev > 0, "EV went ≤ 0"],
+              ["fillable", !s.thin, "market went thin"]];
+          }
+          // Part B: a position stays open while EV > 0, data fresh, not thin, lean unchanged; the window end closes everything.
+          function rideConds(x, side) {
+            const s = side === "UP" ? x.U : x.D;
+            return [["fresh data", x.fresh, "stale data (over 5 s)"], ["lean on this side", s.sure != null && s.sure >= 0.5, "lean flipped"],
+              ["EV > 0", s.ev != null && s.ev > 0, "EV went ≤ 0"], ["fillable", !s.thin, "market went thin"]];
+          }
+          const inRange = (rg, x) => !rg || (x.left >= rg[x.minutes][0] && x.left <= rg[x.minutes][1]);
+          const ORIGINAL_RULE =
+            {id: "CONFIRMED", tier: "CONFIRMED", name: "Confirmed", always: true,
+              open: (x, side) => { const s = side === "UP" ? x.U : x.D;
+                return [["fresh data", x.fresh, ""], ["edge ≥ +2¢ after fee", s.ev != null && s.ev >= ENGINE.minEdge - 1e-9, ""],
+                  [`model ≥${Math.round(ENGINE.minSure[x.minutes] * 100)}%`, s.sure != null && s.sure >= ENGINE.minSure[x.minutes] && s.sure >= 0.5, ""], ["fillable", !s.thin, ""]]; },
+              keep: rideConds};
+          // CONFIRMED v2 paper model. Frozen from research/confirmed-v2.mjs.
+          // Only the chosen direction of a first original candidate was in the training set.
+          const CONFIRM_WEIGHTS = [-0.13348986033692997,0.15291274881878553,0.1564068970049946,0.11563988939039017,-0.08767508168119903,-0.24994945188241838,0.08849478383629746,0.02227114368904861];
+          function confirmProbability(p,mid,asset,minutes){
+            if(!Number.isFinite(p)||!(mid>0&&mid<1))return null;
+            const w=CONFIRM_WEIGHTS, q=Math.max(.001,Math.min(.999,p));
+            const effect={BTC:w[3],ETH:w[4],SOL:w[5],XRP:w[6]}[asset];
+            if(!Number.isFinite(effect))return null;
+            const z=Math.log(mid/(1-mid))+w[0]+w[1]*Math.log(q)-w[2]*Math.log(1-q)+effect+(minutes===5?w[7]:0);
+            return 1/(1+Math.exp(-z));
+          }
+          function confirmedSide(x,side){
+            const s=side==="UP"?x.U:x.D;
+            const mid=s.a!=null&&s.b!=null?(s.a+s.b)/2:null;
+            const sure=confirmProbability(s.sure,mid,x.asset,x.minutes);
+            return {...s,raw:s.sure,mid,sure,ev:sure==null?null:sure-s.a-s.fe};
+          }
+          function confirmReason(x,side){
+            const s=confirmedSide(x,side);
+            if(!x.fresh||!x.ok)return "Waiting for fresh data";
+            if(!x.rateLive||!Number.isFinite(x.rate)||x.rate<0||x.rate>1)return "Market fee unavailable";
+            if(!x.exact)return "Starting price is estimated";
+            if(s.thin||!(s.a>0&&s.a<1&&s.b>0)||!(s.askSize>0)||!Number.isFinite(s.sure)||!Number.isFinite(s.ev))return "Insufficient ask liquidity";
+            if(s.sure<ENGINE.minSure[x.minutes])return "Adjusted probability below "+Math.round(100*ENGINE.minSure[x.minutes])+"%";
+            if(s.ev<ENGINE.minEdge-1e-9)return "Adjusted edge below 2¢ after fees";
+            return "";
+          }
+          const RULES = [
+            {id:"CONFIRMED",tier:"CONFIRMED",name:"Confirmed v2 · paper",always:true,
+             open:(x,side)=>[["first original entry",x.candidate===side,""],["adjusted forecast",!confirmReason(x,side),""]],
+             keep:(x,side)=>{
+               const s=confirmedSide(x,side);
+               return [...rideConds(x,side),["adjusted edge",s.ev!=null&&s.ev>0,"Adjusted edge expired"],
+                 ["reference and fee",x.exact&&x.rateLive,"Reference or fee unavailable"]];
+             }},
+            {id: "EARLY", tier: "EARLY", name: "EARLY (4 trigger rules, model ≥60%)", range: ENGINE.mid, bt: "EARLY (as built)",
+              open: (x, side) => earlyConds(x, side, ENGINE.earlyThr), keep: (x, side) => earlyConds(x, side, ENGINE.earlyThr)},
+            {id: "earlier", tier: "RISKIER", name: "Earlier entry (13–14 / 4–4.5 min left)", range: ENGINE.earlier, bt: "Earlier entry",
+              open: (x, side) => earlyConds(x, side, ENGINE.earlyThr), keep: rideConds},
+            {id: "low55", tier: "RISKIER", name: "Lower threshold (model ≥55%)", range: ENGINE.mid, bt: "Lower threshold 55%",
+              open: (x, side) => earlyConds(x, side, 0.55), keep: rideConds},
+            {id: "strong70", tier: "RISKIER", name: "STRONG band only (model ≥70%)", range: ENGINE.mid, bt: "STRONG band only (70%+)",
+              open: (x, side) => earlyConds(x, side, 0.70), keep: rideConds},
+            {id: "reversal", tier: "RISKIER", name: "Reversal (fade an 85¢+ favorite)", range: ENGINE.mid, bt: "Reversal / counter-trend", verify: true,
+              open: (x, side) => { const up = side === "UP", s = up ? x.U : x.D, o = up ? x.D : x.U;
+                return [["fresh data", x.fresh, ""], [`other side ≥${Math.round(ENGINE.revLevel * 100)}¢`, o.a != null && o.a >= ENGINE.revLevel, ""],
+                  [`this side ≤${Math.round(ENGINE.revCheap * 100)}¢`, s.a != null && s.a <= ENGINE.revCheap, ""],
+                  ["momentum against the favorite", x.mom != null && (up ? x.mom > 0 : x.mom < 0), ""], ["fillable", !s.thin, ""]]; },
+              keep: (x, side) => { const s = side === "UP" ? x.U : x.D; return [["fresh data", x.fresh, "stale data (over 5 s)"], ["fillable", !s.thin, "market went thin"]]; }},
+          ];
+          // Rows in the "Riskier rules" table that are not signals of their own: they change how the signals above are sized or exited.
+          const RULE_NOTES = [{id: "evscaled", name: "EV-scaled stake (2x STRONG / 1x LEAN)", bt: "EV-scaled stake (2x STRONG / 1x LEAN)", verify: true},
+            {id: "trend", name: "Trend-riding (exit on flip / EV ≤ 0)", bt: "Trend-riding (exit on flip / EV ≤ 0)"}];
+          // One tick for one market. st = {open: {}, all: [], last: {}, count: {}}; isLive(rule) says whether a rule passed the gate.
+          // Returns the events of this tick: [{type: "open"|"close", sig}].
+          function engineStep(st,x,isLive,baselineEvents){
+            // Original opens remain available to Arena without producing alerts.
+            const base=st.original ||= {open:{},all:[],last:{},count:{}};
+            const first=st.first ||= {};
+            const key=x.asset+"|"+x.minutes;
+            const rawEvents=stepRules(base,x,()=>true,[ORIGINAL_RULE]);
+            base.all.length=0;
+            x.candidate=null;
+            for(const e of rawEvents){
+              if(e.type!=="open")continue;
+              const fresh=first[key]?.slug!==x.slug;
+              e.sig.v2First=fresh;
+              if(fresh){
+                x.candidate=e.sig.side;
+                const s=confirmedSide(x,x.candidate);
+                first[key]={slug:x.slug,side:x.candidate,at:x.now,prob:s.sure,raw:s.raw,mid:s.mid,edge:s.ev,reason:confirmReason(x,x.candidate)};
+              }
+              if(baselineEvents)baselineEvents.push([e,x]);
+            }
+            x.firstDecision=first[key]?.slug===x.slug?first[key]:null;
+            return stepRules(st,x,isLive,RULES);
+          }
+          function stepRules(st,x,isLive,rules) {
+            const ev = [], now = x.now, k0 = `${x.asset}|${x.minutes}`;
+            const live = (sig, s) => { sig.cur = s.b; sig.ask = s.a; sig.sureNow = s.sure; sig.evNow = s.ev; if (x.ps != null) sig.bandNow = bandOf(sig.version&&s.sure!=null?(sig.side==="UP"?s.sure:1-s.sure):x.ps);
+              sig.pnl = s.b == null ? null : s.b - x.rate * s.b * (1 - s.b) - (sig.entry + sig.entryFee); sig.lastAt = now; sig.leftNow = x.left; };
+            const close = (sig, reason, s) => { if (s) live(sig, s); sig.status = "CLOSED"; sig.closeAt = now; sig.reason = reason; sig.leftClose = Math.max(0, x.left);
+              sig.exitBid = sig.cur; sig.pnlExit = sig.pnl; delete st.open[sig.key]; st.last[`${sig.key}|${sig.side}`] = now; ev.push({type: "close", sig}); };
+            for (const R of rules) {
+              const adjusted=R===RULES[0];
+              const quote=side=>adjusted?confirmedSide(x,side):(side==="UP"?x.U:x.D);
+              const key = `${k0}|${R.id}`, o = st.open[key];
+              let flippedFrom = null;
+              if (o) {
+                if (o.slug !== x.slug || now >= o.end) close(o, "window ended");
+                else if (!x.ok) close(o, x.fresh ? "price data missing" : "stale data (over 5 s)");
+                else { const s = quote(o.side), bad = R.keep(x, o.side).find((c) => !c[1]);
+                  if (bad) { close(o, bad[2], s); if (bad[2] === "lean flipped") flippedFrom = o; } else live(o, s); }
+              }
+              if (st.open[key] || !x.ok || now >= x.end || !inRange(R.range, x)) continue;
+              for (const side of ["UP", "DOWN"]) {
+                if (flippedFrom && flippedFrom.side === side) continue;
+                const ck = `${key}|${side}`, wk = `${key}|${x.slug}`;
+                if (!flippedFrom && now - (st.last[ck] || -1e9) < ENGINE.cooldownSec) continue;
+                if ((st.count[wk] || 0) >= ENGINE.maxOpensPerWindow) continue;
+                if (R.open(x, side).some((c) => !c[1])) continue;
+                const s = quote(side), sig = {id: `${x.slug}|${R.id}|${side}|${Math.round(now)}`, key, tier: R.tier, rule: R.id, ruleName: R.name,
+                  test: !isLive(R.id), asset: x.asset, minutes: x.minutes, slug: x.slug, url: x.url, start: x.start, end: x.end, side, status: "LIVE",
+                  version:adjusted?"confirmed-v2":undefined, rawProbability:adjusted?s.raw:undefined, midAtOpen:adjusted?s.mid:undefined,
+                  band: bandOf(adjusted?(side==="UP"?s.sure:1-s.sure):x.ps), openAt: now, leftOpen: x.left, bucket: bucketOf(x.minutes, x.left), entry: s.a, entryFee: s.fe, sureOpen: s.sure, evOpen: s.ev,
+                  payout: 1 / s.a, rate: x.rate, rateLive: x.rateLive, price: x.price, strike: x.strike, exact: x.exact, near: s.near, spread: s.spread, askSize: s.askSize, bid: s.b,
+                  ps: adjusted?(side==="UP"?s.sure:1-s.sure):x.ps, mom: x.mom, flow: x.flow, dPrev: x.dPrev, flipOf: flippedFrom ? flippedFrom.id : null, out: null};
+                live(sig, s); st.open[key] = sig; st.all.push(sig); st.count[wk] = (st.count[wk] || 0) + 1; ev.push({type: "open", sig});
+                break;
+              }
+            }
+            return ev;
+          }
+          // The snapshot every rule reads. hist = [[t, price], ...] (oldest first); closed = closed 1-minute candles [t, low, high, open, close, vol].
+          function snapshot(o) {
+            const {asset, minutes, start, end, now, price, strike, closed, ps, upBook, dnBook, rate, cbAge, pmAge, hist} = o;
+            const left = (end - now) / 60, fresh = cbAge != null && cbAge <= ENGINE.maxAgeSec && pmAge != null && pmAge <= ENGINE.maxAgeSec;
+            const priceAt = (T) => { if (hist && hist.length && hist[0][0] <= T) { let p = null; for (const h of hist) { if (h[0] <= T) p = h[1]; else break; } return p; }
+              for (let i = closed.length - 1; i >= 0; i--) if (closed[i][0] + 60 <= T) return closed[i][4]; return null; };
+            const p2 = priceAt(now - ENGINE.momSec), mom = p2 == null || price == null ? null : price - p2;
+            const a = priceAt(now - ENGINE.distFrom), b = priceAt(now - ENGINE.distTo), dPrev = a == null || b == null || !strike ? null : (a + b) / 2 - strike;
+            const nowB = Math.floor(now / 60) * 60, last5 = closed.filter((r) => r[0] + 60 <= nowB).slice(-ENGINE.flowMin);
+            const flow = last5.length ? last5.reduce((s, r) => s + Math.sign(r[4] - r[3]) * r[5], 0) : null;
+            const U = sideCalc(upBook, ps, rate), D = sideCalc(dnBook, ps == null ? null : 1 - ps, rate);
+            return {...o, left, fresh, mom, flow, dNow: price != null && strike ? price - strike : null, dPrev, U, D, ok: ps != null && price != null && !!strike};
+          }
+          // Close what is still open on a market whose window has ended (used when the next window isn't loaded yet).
+          function engineExpire(st, key, now) {
+            const ev = []; for (const R of RULES) { const o = st.open[`${key}|${R.id}`];
+              if (o && now >= o.end) { o.status = "CLOSED"; o.closeAt = now; o.reason = "window ended"; o.leftClose = 0; o.exitBid = o.cur; o.pnlExit = o.pnl; delete st.open[o.key]; ev.push({type: "close", sig: o}); } }
+            return ev;
+          }
+          // Summary of public-log rows, per tier, per rule and per lean band x time-left bucket. Same numbers on the page and in the robot.
+          // Halves split the days in two (first half of the dates vs second half). t = mean / (sd / sqrt(n)) of the per-share P&L.
+          function statsOf(rows) {
+            const done = rows.filter((r) => r.outcome === "won" || r.outcome === "lost"), pnl = done.map((r) => +r.pnl_pretend_1usd_after_fee || 0);
+            const n = done.length, wins = done.filter((r) => r.outcome === "won").length, sum = pnl.reduce((a, b) => a + b, 0), mean = n ? sum / n : 0;
+            const sd = n > 1 ? Math.sqrt(pnl.reduce((a, b) => a + (b - mean) ** 2, 0) / (n - 1)) : 0;
+            const days = [...new Set(done.map((r) => String(r.timestamp_utc).slice(0, 10)))].sort(), cut = days[Math.floor(days.length / 2)];
+            const h1 = done.filter((r) => days.length > 1 && String(r.timestamp_utc).slice(0, 10) < cut), h2 = done.filter((r) => !(days.length > 1 && String(r.timestamp_utc).slice(0, 10) < cut));
+            const avg = (a) => a.length ? a.reduce((s, r) => s + (+r.pnl_pretend_1usd_after_fee || 0), 0) / a.length : 0;
+            return {logged: rows.length, n, wins, finish: n ? wins / n : null, pnl: sum, edge: mean, n1: h1.length, n2: h2.length, e1: avg(h1), e2: avg(h2),
+              t: n > 1 && sd > 0 ? mean / (sd / Math.sqrt(n)) : 0, payout: rows.length ? rows.reduce((a, r) => a + (+r.payout_multiplier || 100 / r.market_price_cents || 0), 0) / rows.length : null,
+              days: days.length ? [days[0], days[days.length - 1]] : null};
+          }
+          function summarize(rows) {
+            const tierOf = (r) => r.tier || "CONFIRMED", out = {tiers: {}, rules: {}, lean: {}};
+            for (const t of ["CONFIRMED", "EARLY", "RISKIER"]) out.tiers[t] = statsOf(rows.filter((r) => tierOf(r) === t));
+            for (const id of [...new Set(rows.map((r) => r.rule).filter(Boolean))]) out.rules[id] = statsOf(rows.filter((r) => r.rule === id));
+            for (const r of rows.filter((r) => tierOf(r) === "EARLY" && (r.outcome === "won" || r.outcome === "lost") && r.lean_band)) {
+              const k = `${r.window_minutes}|${r.open_bucket || bucketOf(r.window_minutes, +r.minutes_left)}|${r.lean_band}`, c = out.lean[k] ||= [0, 0];
+              c[0]++; if (r.outcome === "won") c[1]++; }
+            return out;
+          }
+          // ===== ENGINE CORE END =====
+          
+          const MK = {}, PX = {}, CBAT = {}, HIST = {}, M1 = {}, BOOKS = {}; let PMAT = 0;
+          async function find(asset, minutes) {
+            const key = `${asset}|${minutes}`, start = winStart(Date.now() / 1000, minutes), slug = `${asset.toLowerCase()}-updown-${minutes}m-${start}`, old = MK[key];
+            if (old && old.slug === slug && ((old.exact && old.feeRate!=null) || Date.now() - old.at < (old.missing ? 5000 : 30000))) return;
+            const mk = old && old.slug === slug ? old : { slug, start, end: start + minutes * 60 }; MK[key] = mk; mk.at = Date.now();
+            try {
+              const ev = (await getJSON(`https://gamma-api.polymarket.com/events?slug=${slug}`))[0], m = ev?.markets?.[0];
+              if (!m) { mk.missing = true; return; }
+              const outs = parseList(m.outcomes).map((o) => String(o).toLowerCase()), tokens = parseList(m.clobTokenIds), iu = Math.max(0, outs.indexOf("up"));
+              let ptb = +meta(ev.eventMetadata || m.eventMetadata).priceToBeat || null;
+              if (!ptb) { try { const pe = (await getJSON(`https://gamma-api.polymarket.com/events?slug=${asset.toLowerCase()}-updown-${minutes}m-${start - minutes * 60}`))[0];
+                ptb = +meta(pe?.eventMetadata || pe?.markets?.[0]?.eventMetadata).finalPrice || null; } catch (e) {} }
+              const fr = m.feeSchedule?.rate ?? ev.feeSchedule?.rate;
+              Object.assign(mk, { missing: false, up: tokens[iu], down: tokens[1 - iu], strike: ptb, exact: !!ptb, url: `https://polymarket.com/event/${slug}`,
+                feeRate: fr != null && fr !== "" && +fr >= 0 ? +fr : null });
+            } catch (e) { mk.missing = true; log("find failed", slug, e.message); }
+          }
+          async function candles(asset) {
+            try { const end=Math.floor(Date.now()/60000)*60; const rows = await getJSON(`https://api.exchange.coinbase.com/products/${COINS[asset]}/candles?granularity=60&start=${end-250*60}&end=${end}`);
+              if (Array.isArray(rows)) M1[asset] = rows.filter(r=>r[0]<end).map((r) => r.slice(0, 6).map(Number)).sort((a, b) => a[0] - b[0]); } catch (e) { log("candles failed", asset, e.message); }
+          }
+          async function prices() {
+            await Promise.all(Object.keys(COINS).map(async (a) => { try { const t = await getJSON(`https://api.exchange.coinbase.com/products/${COINS[a]}/ticker`);
+              if (+t.price > 0 && Date.parse(t.time)<=Date.now()+1500) { PX[a] = +t.price; CBAT[a] = Math.min(Date.now(), Date.parse(t.time)||0); } } catch (e) {} }));
+          }
+          function bookSide(b) {
+            const bids = (b?.bids || []).map((l) => [+l.price, +l.size]).filter((l) => l[1] > 0).sort((a, c) => c[0] - a[0]);
+            const asks = (b?.asks || []).map((l) => [+l.price, +l.size]).filter((l) => l[1] > 0).sort((a, c) => a[0] - c[0]);
+            const bid = bids[0]?.[0] ?? null;
+            return { asks, source: Number(b.timestamp)||0, received: Number(b.timestamp)>Date.now()+1500?0:Math.min(Date.now(),Number(b.timestamp)||0), bid, ask: asks[0]?.[0] ?? null, askSize: asks[0]?.[1] ?? 0, near: askDepth(asks) };
+          }
+          async function books() {
+            const ids = MARKETS.flatMap(([a, m]) => { const k = MK[`${a}|${m}`]; return k && k.up ? [k.up, k.down] : []; }); if (!ids.length) return;
+            try { const out = await getJSON("https://clob.polymarket.com/books", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(ids.map((token_id) => ({ token_id }))) });
+              for (const b of out || []) BOOKS[b.asset_id] = bookSide(b); PMAT = Date.now(); }
+            catch (e) { log("books failed", e.message);   // fall back to one request per book
+              try { await Promise.all(ids.map(async (id) => { BOOKS[id] = bookSide(await getJSON(`https://clob.polymarket.com/book?token_id=${id}`)); })); PMAT = Date.now(); } catch (e2) {} }
+          }
+          
+          
+          function tick() {
+            const nowMs = Date.now(), now = nowMs / 1000, ev = []; for(const k of Object.keys(LASTX))delete LASTX[k];
+            for (const a of Object.keys(COINS)) if (PX[a]) { const h = HIST[a] ||= []; h.push([now, PX[a]]); while (h.length && h[0][0] < now - 200) h.shift(); }
+            for (const [asset, minutes] of MARKETS) {
+              const key = `${asset}|${minutes}`, mk = MK[key];
+              if (!mk || mk.missing || !mk.up || mk.end<=now) { ev.push(...engineExpire(ST, key, now)); continue; }
+              const closed = (M1[asset] || []).filter((r) => r[0] + 60 <= now), price = PX[asset] ?? closed[closed.length - 1]?.[4] ?? null;
+              let strike = mk.strike; if (!strike) { const c = (M1[asset] || []).find((r) => Math.abs(r[0] - (mk.start - 60)) < 1); strike = c ? (c[1] + c[2] + c[4]) / 3 : null; }
+              if(!closed.length || now-closed.at(-1)[0]>145)continue;
+              const left = (mk.end - now) / 60, ps = smartUp(closed, price, strike, Math.max(left, 0)), rateLive = mk.feeRate != null;
+              const x = snapshot({ key, asset, minutes, slug: mk.slug, url: mk.url, start: mk.start, end: mk.end, now, price, strike, exact: !!mk.exact, closed, ps,
+                upBook: BOOKS[mk.up], dnBook: BOOKS[mk.down], rate: rateLive ? mk.feeRate : ENGINE.defaultFeeRate, rateLive,
+                cbAge: CBAT[asset] ? (nowMs - CBAT[asset]) / 1000 : null, pmAge: pairAge(BOOKS[mk.up], BOOKS[mk.down], nowMs), hist: HIST[asset] });
+              LASTX[key] = x; ev.push(...engineStep(ST, x, isLive)); 
+            }
+            return ev.filter(e=>e.type==="open" && e.sig.tier==="CONFIRMED" && e.sig.version==="confirmed-v2").map(e=>e.sig);
+          
+          }
+          
+          const ST={open:{},all:[],last:{},count:{},first:{}},LASTX={},isLive=id=>id==="CONFIRMED";
+          export {MARKETS,COINS,find,candles,prices,books,tick,ST,LASTX,bookSide,getJSON,parseList,BOOKS,MK};
+          END_FILE
+          cat > paper100.mjs <<'END_FILE'
+          import fs from 'node:fs';
+          import {fileURLToPath} from 'node:url';
+          import {setTimeout as wait} from 'node:timers/promises';
+          import {MARKETS,COINS,find,candles,prices,books,tick,ST,LASTX,bookSide,getJSON,parseList,BOOKS,MK} from './session-feeds.mjs';
+          process.chdir(fileURLToPath(new URL('.',import.meta.url)));
+          const wall=Date.now.bind(Date);
+          let offset=0,lastSync=0;
+          Date.now=()=>wall()+offset;
+          async function sync(){
+            const before=wall(),data=await getJSON('https://api.exchange.coinbase.com/time'),after=wall();
+            const diff=data.epoch*1000-(before+after)/2;
+            if(after-before<1800&&Math.abs(diff)<60000){offset=Math.round(diff);lastSync=wall();}
+          }
+          function fill(r,b,now){
+            if(now>=r.end||now-r.at>4500||now-r.at<2000||!b||b.source<r.at||b.source>now+1000||now-b.source>2500||!(b.bid>0&&b.ask>=b.bid&&b.ask-b.bid<=.02000001))return 'Stale, late or invalid book';
+            let cost=0,qty=0,fees=0,levels=[];
+            for(const [p,size] of b.asks){
+              if(p>r.ask+.01000001)break;
+              if(!(p>0&&p<1&&size>0))continue;
+              const fee=r.rate*p*(1-p),take=Math.min(size,(100-cost)/(p+fee));
+              cost+=take*(p+fee);qty+=take;fees+=take*fee;levels.push([p,take]);
+              if(cost>=100-1e-7)break;
+            }
+            if(cost<100-1e-7)return 'Insufficient depth within 1 cent';
+            if(r.prob<=cost/qty)return 'Edge disappeared';
+            Object.assign(r,{qty,fees,levels,cost:100,filled:now,bookTime:b.source});
+            return 'Open';
+          }
+          if(process.argv.includes('--test')){
+            const assert=(await import('node:assert/strict')).default;
+            const r={at:0,end:10000,prob:.85,ask:.7,rate:.05};
+            const b={source:2000,bid:.69,ask:.7,asks:[[.7,50],[.71,500]]};
+            assert.equal(fill(r,b,1000),'Stale, late or invalid book');
+            assert.equal(fill(r,{...b,asks:[[.7,10],[.72,500]]},2100),'Insufficient depth within 1 cent');
+            assert.equal(fill(r,b,2100),'Open');assert.equal(r.levels.length,2);
+            assert(Math.abs(r.levels.reduce((s,[p,q])=>s+p*q,0)+r.fees-100)<1e-7);
+            console.log('Full $100, depth, price cap, latency and fees passed');process.exit();
+          }
+          const file='paper100.json',report='Confirmed 100.html',duration=8*3600000;
+          const session=fs.existsSync(file)?JSON.parse(fs.readFileSync(file)):null;
+
+          await sync().catch(console.error);
+          const data=session||{start:Date.now(),stop:Date.now()+duration,trades:[],first:{},cycles:0,checks:0,gaps:0};
+          data.pid=process.pid;ST.first=data.first;
+          const cash=()=>1000+data.trades.reduce((v,r)=>v+(r.net??(['Open','Waiting'].includes(r.status)?-100:0)),0);
+          const date=t=>new Date(t).toLocaleString('en-US',{timeZone:'America/New_York'}),usd=v=>v.toLocaleString('en-US',{style:'currency',currency:'USD'});
+          function save(status){
+            const rows=data.trades,done=rows.filter(r=>r.net!=null&&r.status!=='Void');
+            Object.assign(data,{status,updated:Date.now(),available:cash(),realized:done.reduce((t,r)=>t+r.net,0),settled:done.length,wins:done.filter(r=>r.status==='Won').length,
+              open:rows.filter(r=>r.status==='Open').length,missed:rows.filter(r=>r.status==='Skipped').length,offset});
+            fs.writeFileSync(file+'.tmp',JSON.stringify(data,null,2));fs.renameSync(file+'.tmp',file);
+            const html=`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LineCheck • $100 paper session</title>
+            <style>body{background:#0c0e18;color:#eff1ff;font:16px/1.6 system-ui;max-width:1100px;margin:36px auto;padding:0 20px}b{color:#c0a6ff}section{display:flex;gap:24px;flex-wrap:wrap;background:#1b1e31;padding:22px;border-radius:15px}strong{display:block;font-size:24px}div{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}td,th{padding:10px;border-bottom:1px solid #303550}small,p{color:#b4bdd7}.Won{color:#51eac0}.Lost{color:#ff8090}</style>
+            <b>LINECHECK &nbsp; / &nbsp; CONFIRMED V2 ONLY &nbsp; / &nbsp; PAPER</b><h1>$100 session · ${status}</h1>
+            <p>Updated ${date(data.updated)} ET · Refresh this page to check. If the update is over a minute old during collection, the process may have stopped.</p>
+            <section>${Object.entries({'Realized net':usd(data.realized),'Available cash':usd(data.available),'Won / settled':data.wins+' / '+data.settled,'Open':data.open,'Skipped':data.missed,'First candidates':data.checks}).map(([k,v])=>'<span>'+k+'<strong>'+v+'</strong></span>').join('')}</section>
+            <p>${date(data.start)} through ${date(data.stop)} ET · ${data.fresh||0}/8 markets fresh on last scan · ${data.cycles} scans · ${data.gaps} gaps over 15s.</p>
+            <div><table><tr><th>Signal ET</th><th>Market</th><th>Side</th><th>Forecast</th><th>Ask</th><th>Avg fill</th><th>Fee</th><th>Result</th><th>Net</th></tr>${rows.slice().reverse().map(r=>'<tr class="'+r.status+'">'+[date(r.at),r.key,r.side,(r.prob*100).toFixed(1)+'%',usd(r.ask),r.qty?usd((100-r.fees)/r.qty):'—',r.qty?usd(r.fees):'—',r.reason||r.status,r.net==null?'—':usd(r.net)].map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')}</table></div>
+            <p>${rows.length?'':'Waiting for a qualifying signal. '}$1,000 simulated starting balance. $100 including fees or skip. Two-second delay, one-cent price cap, held to settlement. No real orders. Rejected candidates are excluded. No promise of a profit.</p>`;
+            fs.writeFileSync(report+'.tmp',html);fs.renameSync(report+'.tmp',report);
+          }
+          function record(s){
+            if(data.trades.some(r=>r.slug===s.slug)||s.tier!=='CONFIRMED'||s.version!=='confirmed-v2')return;
+            const key=s.asset+'|'+s.minutes,mk=MK[key],token=s.side==='UP'?mk.up:mk.down;
+            const r={slug:s.slug,key,side:s.side,at:Math.round(s.openAt*1000),end:s.end*1000,ask:s.entry,rate:s.rate,prob:s.sureOpen,raw:s.rawProbability,edge:s.evOpen,status:'Waiting'};
+            if(cash()<100-1e-8){r.status='Skipped';r.reason='Insufficient cash';}
+            data.trades.push(r);if(r.status==='Skipped')return;
+            void (async()=>{
+              await wait(Math.max(0,r.at+2000-Date.now()));
+              let reason;
+              try{
+                const b=await getJSON('https://clob.polymarket.com/book?token_id='+encodeURIComponent(token));
+                reason=String(b.asset_id)===String(token)?fill(r,bookSide(b),Date.now()):'Token mismatch';
+              }catch{reason='Quote unavailable';}
+              if(reason==='Open')r.status='Open';else{r.status='Skipped';r.reason=reason;}
+              save('Recording');
+            })().catch(console.error);
+          }
+          async function settle(r){
+            const m=(await getJSON('https://gamma-api.polymarket.com/events?slug='+encodeURIComponent(r.slug)))[0]?.markets?.[0];
+            if(!m?.closed)return;
+            const o=parseList(m.outcomes).map(s=>s.toLowerCase()),p=parseList(m.outcomePrices).map(Number);
+            const u=p[o.indexOf('up')],d=p[o.indexOf('down')];
+            const win=u===1&&d===0?'UP':d===1&&u===0?'DOWN':u===.5&&d===.5?'VOID':null;
+            if(!win)return;
+            r.status=win==='VOID'?'Void':win===r.side?'Won':'Lost';r.net=win==='VOID'?0:win===r.side?r.qty-100:-100;r.settled=Date.now();
+          }
+          for(const r of data.trades)delete r.polling;
+          for(const r of data.trades)if(r.status==='Waiting'){r.status='Skipped';r.reason='Interrupted';}
+          let refresh=0,lastPoll=0,lastReport=0,lastScan=data.updated||0;
+          save('Starting');console.log('CONFIRMED v2 paper only',data.trades.length,'previous signals, ends',new Date(data.stop).toISOString());
+          const checkpoint=wall()+255*60000;
+          while(Date.now()<data.stop+1800000){
+            if(wall()>checkpoint&&!data.trades.some(r=>r.status==="Waiting")){save("Checkpoint");process.exit(0);}
+            const t=Date.now();
+            if(fs.existsSync('STOP-PAPER100.txt')){save('Stopped');break;}
+            try{
+              if(t-lastPoll>30000){
+                lastPoll=t;
+                for(const r of data.trades)if(r.status==='Open'&&t>r.end+30000&&!r.polling){
+                  r.polling=true;void settle(r).catch(console.error).finally(()=>{delete r.polling;});
+                }
+              }
+              if(t>=data.stop){
+                if(!data.trades.some(r=>['Open','Waiting'].includes(r.status)))break;
+                save('Settling');await wait(10000);continue;
+              }
+              if(wall()-lastSync>300000)await sync().catch(console.error);
+              if(wall()-lastSync>600000){save('Waiting for exchange clock');await wait(15000);continue;}
+              const minute=Math.floor((t-3000)/60000);
+              if(minute!==refresh){await Promise.all(Object.keys(COINS).map(candles));refresh=minute;}
+              await Promise.all(MARKETS.map(([a,m])=>find(a,m)));
+              await Promise.all([prices(),books()]);
+              if(Date.now()>=data.stop)continue;
+              const events=tick(),values=Object.values(LASTX);
+              data.fresh=values.filter(x=>x.ok&&x.fresh).length;
+              const decisions=values.filter(x=>x.candidate);
+              data.checks+=decisions.length;data.cycles++;
+              if(data.cycles===1||data.cycles%30===0)console.log("Paper only",data.cycles,"scans",data.fresh,"fresh markets",data.trades.length,"signals",data.stop,"deadline");
+              if(lastScan&&Date.now()-lastScan>15000)data.gaps++;lastScan=Date.now();
+              for(const s of events)record(s);
+              ST.all.length=0;
+              if(decisions.length||Date.now()-lastReport>=15000){save('Recording');lastReport=Date.now();}
+              if(data.cycles%300===0){
+                const ids=new Set(Object.values(MK).flatMap(m=>[m.up,m.down]));
+                for(const id of Object.keys(BOOKS))if(!ids.has(id))delete BOOKS[id];
+              }
+            }catch(e){console.error(new Date().toISOString(),e.message);}
+            await wait(Math.max(400,2000-(Date.now()-t)));
+          }
+          save(fs.existsSync('STOP-PAPER100.txt')?'Stopped':data.open?'Ended with pending results':'Complete');
+          END_FILE
+          node paper100.mjs --test
+          node paper100.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: paper-session-${{ matrix.part }}
+          path: |
+            paper100.json
+            Confirmed 100.html
+          if-no-files-found: error
