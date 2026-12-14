@@ -348,20 +348,20 @@ jobs:
               const x = snapshot({ key, asset, minutes, slug: mk.slug, url: mk.url, start: mk.start, end: mk.end, now, price, strike, exact: !!mk.exact, closed, ps,
                 upBook: BOOKS[mk.up], dnBook: BOOKS[mk.down], rate: rateLive ? mk.feeRate : ENGINE.defaultFeeRate, rateLive,
                 cbAge: CBAT[asset] ? (nowMs - CBAT[asset]) / 1000 : null, pmAge: pairAge(BOOKS[mk.up], BOOKS[mk.down], nowMs), hist: HIST[asset] });
-              LASTX[key] = x; ev.push(...engineStep(ST, x, isLive)); 
+              LASTX[key] = x; const be=[]; ev.push(...engineStep(ST, x, isLive, be)); for(const [e] of be) if(e.sig.v2First) BASE.push(e.sig); 
             }
             return ev.filter(e=>e.type==="open" && e.sig.tier==="CONFIRMED" && e.sig.version==="confirmed-v2").map(e=>e.sig);
           
           }
           
-          const ST={open:{},all:[],last:{},count:{},first:{}},LASTX={},isLive=id=>id==="CONFIRMED";
-          export {MARKETS,COINS,find,candles,prices,books,tick,ST,LASTX,bookSide,getJSON,parseList,BOOKS,MK};
+          const ST={open:{},all:[],last:{},count:{},first:{}},LASTX={},BASE=[],isLive=id=>id==="CONFIRMED";
+          export {BASE,MARKETS,COINS,find,candles,prices,books,tick,ST,LASTX,bookSide,getJSON,parseList,BOOKS,MK};
           END_FILE
           cat > paper100.mjs <<'END_FILE'
           import fs from 'node:fs';
           import {fileURLToPath} from 'node:url';
           import {setTimeout as wait} from 'node:timers/promises';
-          import {MARKETS,COINS,find,candles,prices,books,tick,ST,LASTX,bookSide,getJSON,parseList,BOOKS,MK} from './session-feeds.mjs';
+          import {BASE,MARKETS,COINS,find,candles,prices,books,tick,ST,LASTX,bookSide,getJSON,parseList,BOOKS,MK} from './session-feeds.mjs';
           process.chdir(fileURLToPath(new URL('.',import.meta.url)));
           const wall=Date.now.bind(Date);
           let offset=0,lastSync=0;
@@ -402,13 +402,15 @@ jobs:
           await sync().catch(console.error);
           const data=session||{start:Date.now(),stop:Date.now()+duration,trades:[],first:{},cycles:0,checks:0,gaps:0};
           data.stop=Math.max(data.stop,data.start+duration);
-          data.pid=process.pid;ST.first=data.first;
+          data.pid=process.pid;ST.first=data.first;data.orig||=[];
+          const cashOf=list=>2000+list.reduce((v,r)=>v+(r.net??(['Open','Waiting'].includes(r.status)?-100:0)),0);
           const cash=()=>2000+data.trades.reduce((v,r)=>v+(r.net??(['Open','Waiting'].includes(r.status)?-100:0)),0);
           const date=t=>new Date(t).toLocaleString('en-US',{timeZone:'America/New_York'}),usd=v=>v.toLocaleString('en-US',{style:'currency',currency:'USD'});
           function save(status){
             const rows=data.trades,done=rows.filter(r=>r.net!=null&&r.status!=='Void');
             Object.assign(data,{status,updated:Date.now(),available:cash(),realized:done.reduce((t,r)=>t+r.net,0),settled:done.length,wins:done.filter(r=>r.status==='Won').length,
               open:rows.filter(r=>r.status==='Open').length,missed:rows.filter(r=>r.status==='Skipped').length,offset});
+            {const o=data.orig,od=o.filter(r=>r.net!=null&&r.status!=='Void');data.origSummary={available:cashOf(o),realized:od.reduce((t,r)=>t+r.net,0),settled:od.length,wins:od.filter(r=>r.status==='Won').length,open:o.filter(r=>r.status==='Open').length,missed:o.filter(r=>r.status==='Skipped').length};}
             fs.writeFileSync(file+'.tmp',JSON.stringify(data,null,2));fs.renameSync(file+'.tmp',file);
             const html=`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LineCheck • $2,000 paper session</title>
             <style>body{background:#0c0e18;color:#eff1ff;font:16px/1.6 system-ui;max-width:1100px;margin:36px auto;padding:0 20px}b{color:#c0a6ff}section{display:flex;gap:24px;flex-wrap:wrap;background:#1b1e31;padding:22px;border-radius:15px}strong{display:block;font-size:24px}div{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}td,th{padding:10px;border-bottom:1px solid #303550}small,p{color:#b4bdd7}.Won{color:#51eac0}.Lost{color:#ff8090}</style>
@@ -420,12 +422,12 @@ jobs:
             <p>${rows.length?'':'Waiting for a qualifying signal. '}$2,000 simulated starting balance. $100 including fees or skip. Two-second delay, one-cent price cap, held to settlement. No real orders. Rejected candidates are excluded. No promise of a profit.</p>`;
             fs.writeFileSync(report+'.tmp',html);fs.renameSync(report+'.tmp',report);
           }
-          function record(s){
-            if(data.trades.some(r=>r.slug===s.slug)||s.tier!=='CONFIRMED'||s.version!=='confirmed-v2')return;
+          function record(s,list=data.trades,v2=true){
+            if(list.some(r=>r.slug===s.slug)||s.tier!=='CONFIRMED'||(v2&&s.version!=='confirmed-v2'))return;
             const key=s.asset+'|'+s.minutes,mk=MK[key],token=s.side==='UP'?mk.up:mk.down;
             const r={slug:s.slug,key,side:s.side,at:Math.round(s.openAt*1000),end:s.end*1000,ask:s.entry,rate:s.rate,prob:s.sureOpen,raw:s.rawProbability,edge:s.evOpen,status:'Waiting'};
-            if(cash()<100-1e-8){r.status='Skipped';r.reason='Insufficient cash';}
-            data.trades.push(r);if(r.status==='Skipped')return;
+            if(cashOf(list)<100-1e-8){r.status='Skipped';r.reason='Insufficient cash';}
+            list.push(r);if(r.status==='Skipped')return;
             void (async()=>{
               await wait(Math.max(0,r.at+2000-Date.now()));
               let reason;
@@ -446,8 +448,8 @@ jobs:
             if(!win)return;
             r.status=win==='VOID'?'Void':win===r.side?'Won':'Lost';r.net=win==='VOID'?0:win===r.side?r.qty-100:-100;r.settled=Date.now();
           }
-          for(const r of data.trades)delete r.polling;
-          for(const r of data.trades)if(r.status==='Waiting'){r.status='Skipped';r.reason='Interrupted';}
+          for(const r of [...data.trades,...data.orig])delete r.polling;
+          for(const r of [...data.trades,...data.orig])if(r.status==='Waiting'){r.status='Skipped';r.reason='Interrupted';}
           let refresh=0,lastPoll=0,lastReport=0,lastScan=data.updated||0;
           save('Starting');console.log('CONFIRMED v2 paper only',data.trades.length,'previous signals, ends',new Date(data.stop).toISOString());
           const checkpoint=wall()+255*60000;
@@ -459,12 +461,12 @@ jobs:
             try{
               if(t-lastPoll>30000){
                 lastPoll=t;
-                for(const r of data.trades)if(r.status==='Open'&&t>r.end+30000&&!r.polling){
+                for(const r of [...data.trades,...data.orig])if(r.status==='Open'&&t>r.end+30000&&!r.polling){
                   r.polling=true;void settle(r).catch(console.error).finally(()=>{delete r.polling;});
                 }
               }
               if(t>=data.stop){
-                if(!data.trades.some(r=>['Open','Waiting'].includes(r.status)))break;
+                if(![...data.trades,...data.orig].some(r=>['Open','Waiting'].includes(r.status)))break;
                 save('Settling');await wait(10000);continue;
               }
               if(wall()-lastSync>300000)await sync().catch(console.error);
@@ -481,6 +483,7 @@ jobs:
               if(data.cycles===1||data.cycles%30===0)console.log("Paper only",data.cycles,"scans",data.fresh,"fresh markets",data.trades.length,"signals",data.stop,"deadline");
               if(lastScan&&Date.now()-lastScan>15000)data.gaps++;lastScan=Date.now();
               for(const s of events)record(s);
+              for(const s of BASE.splice(0))record(s,data.orig,false);
               ST.all.length=0;
               if(decisions.length||Date.now()-lastReport>=15000){save('Recording');lastReport=Date.now();}
               if(data.cycles%300===0){
