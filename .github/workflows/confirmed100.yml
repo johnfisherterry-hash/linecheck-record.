@@ -396,7 +396,7 @@ jobs:
             assert(Math.abs(r.levels.reduce((s,[p,q])=>s+p*q,0)+r.fees-100)<1e-7);
             console.log('Full $100, depth, price cap, latency and fees passed');process.exit();
           }
-          const file='paper100.json',report='Confirmed 100.html',duration=72*3600000;
+          const file='paper100.json',report='Confirmed 100.html',duration=144*3600000;
           const session=fs.existsSync(file)?JSON.parse(fs.readFileSync(file)):null;
 
           await sync().catch(console.error);
