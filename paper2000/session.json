@@ -785,33 +785,33 @@
       "reason": "Starting price is estimated"
     },
     "ETH|5": {
-      "slug": "eth-updown-5m-1797263100",
+      "slug": "eth-updown-5m-1797263400",
       "side": "DOWN",
-      "at": 1797263180.137,
-      "prob": 0.6856268764019334,
-      "raw": 0.727942755489104,
-      "mid": 0.695,
-      "edge": -0.01647312359806653,
-      "reason": "Adjusted edge below 2¢ after fees"
+      "at": 1797263428.191,
+      "prob": 0.47608269856104996,
+      "raw": 0.56538297088885,
+      "mid": 0.515,
+      "edge": -0.04641330143895006,
+      "reason": "Starting price is estimated"
     },
     "XRP|5": {
-      "slug": "xrp-updown-5m-1797263400",
+      "slug": "xrp-updown-5m-1797263700",
       "side": "UP",
-      "at": 1797263404.251,
-      "prob": 0.4418445128905227,
-      "raw": 0.5121456251558528,
-      "mid": 0.445,
-      "edge": -0.010630487109477334,
+      "at": 1797263712.255,
+      "prob": 0.7320987249375777,
+      "raw": 0.7593862118328195,
+      "mid": 0.7,
+      "edge": 0.020039724937577698,
       "reason": "Starting price is estimated"
     },
     "SOL|5": {
-      "slug": "sol-updown-5m-1797263400",
+      "slug": "sol-updown-5m-1797263700",
       "side": "UP",
-      "at": 1797263404.251,
-      "prob": 0.354523748451796,
-      "raw": 0.5339010944278703,
-      "mid": 0.435,
-      "edge": -0.08794025154820398,
+      "at": 1797263710.279,
+      "prob": 0.5912069976527377,
+      "raw": 0.6989492297834663,
+      "mid": 0.645,
+      "edge": -0.06106800234726237,
       "reason": "Starting price is estimated"
     },
     "ETH|15": {
@@ -855,19 +855,19 @@
       "reason": ""
     }
   },
-  "cycles": 26284,
-  "checks": 755,
+  "cycles": 26431,
+  "checks": 758,
   "gaps": 4,
   "pid": 2459,
   "status": "Recording",
-  "updated": 1797263420191,
+  "updated": 1797263714365,
   "available": 2045.2419579588936,
   "realized": 45.24195795889371,
   "settled": 14,
   "wins": 11,
   "open": 0,
   "missed": 27,
-  "offset": 2,
+  "offset": 3,
   "fresh": 6,
   "orig": [
     {
@@ -1785,7 +1785,7 @@
       "rate": 0.01,
       "prob": 0.727942755489104,
       "edge": 0.025842755489104075,
-      "status": "Open",
+      "status": "Won",
       "qty": 151.0017455801789,
       "fees": 0.3388479170819214,
       "levels": [
@@ -1796,7 +1796,9 @@
       ],
       "cost": 100,
       "filled": 1797263182256,
-      "bookTime": 1797263182198
+      "bookTime": 1797263182198,
+      "net": 51.00174558017889,
+      "settled": 1797263710167
     },
     {
       "slug": "btc-updown-15m-1797263100",
@@ -1836,14 +1838,53 @@
       "edge": 0.059670625155852815,
       "status": "Skipped",
       "reason": "Insufficient depth within 1 cent"
+    },
+    {
+      "slug": "eth-updown-5m-1797263400",
+      "key": "ETH|5",
+      "side": "DOWN",
+      "at": 1797263428191,
+      "end": 1797263700000,
+      "ask": 0.52,
+      "rate": 0.01,
+      "prob": 0.56538297088885,
+      "edge": 0.04288697088885002,
+      "status": "Skipped",
+      "reason": "Insufficient depth within 1 cent"
+    },
+    {
+      "slug": "sol-updown-5m-1797263700",
+      "key": "SOL|5",
+      "side": "UP",
+      "at": 1797263710279,
+      "end": 1797264000000,
+      "ask": 0.65,
+      "rate": 0.01,
+      "prob": 0.6989492297834663,
+      "edge": 0.046674229783466276,
+      "status": "Skipped",
+      "reason": "Insufficient depth within 1 cent"
+    },
+    {
+      "slug": "xrp-updown-5m-1797263700",
+      "key": "XRP|5",
+      "side": "UP",
+      "at": 1797263712255,
+      "end": 1797264000000,
+      "ask": 0.71,
+      "rate": 0.01,
+      "prob": 0.7593862118328195,
+      "edge": 0.04732721183281955,
+      "status": "Skipped",
+      "reason": "Insufficient depth within 1 cent"
     }
   ],
   "origSummary": {
-    "available": 1970.4676810236438,
-    "realized": 70.46768102364379,
-    "settled": 18,
-    "wins": 10,
-    "open": 1,
-    "missed": 34
+    "available": 2121.4694266038227,
+    "realized": 121.46942660382268,
+    "settled": 19,
+    "wins": 11,
+    "open": 0,
+    "missed": 37
   }
 }
