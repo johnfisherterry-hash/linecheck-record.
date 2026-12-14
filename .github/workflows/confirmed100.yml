@@ -355,13 +355,13 @@ jobs:
           }
           
           const ST={open:{},all:[],last:{},count:{},first:{}},LASTX={},BASE=[],isLive=id=>id==="CONFIRMED";
-          export {BASE,MARKETS,COINS,find,candles,prices,books,tick,ST,LASTX,bookSide,getJSON,parseList,BOOKS,MK};
+          export {confirmProbability,BASE,MARKETS,COINS,find,candles,prices,books,tick,ST,LASTX,bookSide,getJSON,parseList,BOOKS,MK};
           END_FILE
           cat > paper100.mjs <<'END_FILE'
           import fs from 'node:fs';
           import {fileURLToPath} from 'node:url';
           import {setTimeout as wait} from 'node:timers/promises';
-          import {BASE,MARKETS,COINS,find,candles,prices,books,tick,ST,LASTX,bookSide,getJSON,parseList,BOOKS,MK} from './session-feeds.mjs';
+          import {confirmProbability,BASE,MARKETS,COINS,find,candles,prices,books,tick,ST,LASTX,bookSide,getJSON,parseList,BOOKS,MK} from './session-feeds.mjs';
           process.chdir(fileURLToPath(new URL('.',import.meta.url)));
           const wall=Date.now.bind(Date);
           let offset=0,lastSync=0;
@@ -402,7 +402,7 @@ jobs:
           await sync().catch(console.error);
           const data=session||{start:Date.now(),stop:Date.now()+duration,trades:[],first:{},cycles:0,checks:0,gaps:0};
           data.stop=Math.max(data.stop,data.start+duration);
-          data.pid=process.pid;ST.first=data.first;data.orig||=[];data.v3||=[];data.v3Start||=Date.now();
+          data.pid=process.pid;ST.first=data.first;data.orig||=[];data.v3||=[];data.site||=[];data.siteStart||=Date.now();data.v3Start||=Date.now();
           const cashOf=list=>2000+list.reduce((v,r)=>v+(r.net??(['Open','Waiting'].includes(r.status)?-100:0)),0);
           const cash=()=>2000+data.trades.reduce((v,r)=>v+(r.net??(['Open','Waiting'].includes(r.status)?-100:0)),0);
           const date=t=>new Date(t).toLocaleString('en-US',{timeZone:'America/New_York'}),usd=v=>v.toLocaleString('en-US',{style:'currency',currency:'USD'});
@@ -410,7 +410,7 @@ jobs:
             const rows=data.trades,done=rows.filter(r=>r.net!=null&&r.status!=='Void');
             Object.assign(data,{status,updated:Date.now(),available:cash(),realized:done.reduce((t,r)=>t+r.net,0),settled:done.length,wins:done.filter(r=>r.status==='Won').length,
               open:rows.filter(r=>r.status==='Open').length,missed:rows.filter(r=>r.status==='Skipped').length,offset});
-            {const o=data.orig,od=o.filter(r=>r.net!=null&&r.status!=='Void');const v=data.v3,vd=v.filter(r=>r.net!=null&&r.status!=='Void');data.v3Summary={start:data.v3Start,available:cashOf(v),realized:vd.reduce((t,r)=>t+r.net,0),settled:vd.length,wins:vd.filter(r=>r.status==='Won').length,open:v.filter(r=>r.status==='Open').length,missed:v.filter(r=>r.status==='Skipped').length};data.origSummary={available:cashOf(o),realized:od.reduce((t,r)=>t+r.net,0),settled:od.length,wins:od.filter(r=>r.status==='Won').length,open:o.filter(r=>r.status==='Open').length,missed:o.filter(r=>r.status==='Skipped').length};}
+            {const o=data.orig,od=o.filter(r=>r.net!=null&&r.status!=='Void');const v=data.v3,vd=v.filter(r=>r.net!=null&&r.status!=='Void');data.v3Summary={start:data.v3Start,available:cashOf(v),realized:vd.reduce((t,r)=>t+r.net,0),settled:vd.length,wins:vd.filter(r=>r.status==='Won').length,open:v.filter(r=>r.status==='Open').length,missed:v.filter(r=>r.status==='Skipped').length};{const v=data.site,vd=v.filter(r=>r.net!=null&&r.status!=='Void');data.siteSummary={start:data.siteStart,available:cashOf(v),realized:vd.reduce((t,r)=>t+r.net,0),settled:vd.length,wins:vd.filter(r=>r.status==='Won').length,open:v.filter(r=>r.status==='Open').length,missed:v.filter(r=>r.status==='Skipped').length};}data.origSummary={available:cashOf(o),realized:od.reduce((t,r)=>t+r.net,0),settled:od.length,wins:od.filter(r=>r.status==='Won').length,open:o.filter(r=>r.status==='Open').length,missed:o.filter(r=>r.status==='Skipped').length};}
             fs.writeFileSync(file+'.tmp',JSON.stringify(data,null,2));fs.renameSync(file+'.tmp',file);
             const html=`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LineCheck • $2,000 paper session</title>
             <style>body{background:#0c0e18;color:#eff1ff;font:16px/1.6 system-ui;max-width:1100px;margin:36px auto;padding:0 20px}b{color:#c0a6ff}section{display:flex;gap:24px;flex-wrap:wrap;background:#1b1e31;padding:22px;border-radius:15px}strong{display:block;font-size:24px}div{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}td,th{padding:10px;border-bottom:1px solid #303550}small,p{color:#b4bdd7}.Won{color:#51eac0}.Lost{color:#ff8090}</style>
@@ -448,25 +448,25 @@ jobs:
             if(!win)return;
             r.status=win==='VOID'?'Void':win===r.side?'Won':'Lost';r.net=win==='VOID'?0:win===r.side?r.qty-100:-100;r.settled=Date.now();
           }
-          for(const r of [...data.trades,...data.orig,...data.v3])delete r.polling;
-          for(const r of [...data.trades,...data.orig,...data.v3])if(r.status==='Waiting'){r.status='Skipped';r.reason='Interrupted';}
+          for(const r of [...data.trades,...data.orig,...data.v3,...data.site])delete r.polling;
+          for(const r of [...data.trades,...data.orig,...data.v3,...data.site])if(r.status==='Waiting'){r.status='Skipped';r.reason='Interrupted';}
           let refresh=0,lastPoll=0,lastReport=0,lastScan=data.updated||0;
           save('Starting');console.log('CONFIRMED v2 paper only',data.trades.length,'previous signals, ends',new Date(data.stop).toISOString());
           const checkpoint=wall()+255*60000;
           while(Date.now()<data.stop+1800000){
             if(wall()>checkpoint&&!data.trades.some(r=>r.status==="Waiting")){save("Checkpoint");process.exit(0);}
             const t=Date.now();
-            if(t>=data.stop-600000&&(data.trades.filter(r=>['Won','Lost'].includes(r.status)).length<100||data.v3.filter(r=>['Won','Lost'].includes(r.status)).length<100))data.stop+=3600000;
+            if(t>=data.stop-600000&&(data.trades.filter(r=>['Won','Lost'].includes(r.status)).length<100||data.v3.filter(r=>['Won','Lost'].includes(r.status)).length<100||data.site.filter(r=>['Won','Lost'].includes(r.status)).length<100))data.stop+=3600000;
             if(fs.existsSync('STOP-PAPER100.txt')){save('Stopped');break;}
             try{
               if(t-lastPoll>30000){
                 lastPoll=t;
-                for(const r of [...data.trades,...data.orig,...data.v3])if(r.status==='Open'&&t>r.end+30000&&!r.polling){
+                for(const r of [...data.trades,...data.orig,...data.v3,...data.site])if(r.status==='Open'&&t>r.end+30000&&!r.polling){
                   r.polling=true;void settle(r).catch(console.error).finally(()=>{delete r.polling;});
                 }
               }
               if(t>=data.stop){
-                if(![...data.trades,...data.orig,...data.v3].some(r=>['Open','Waiting'].includes(r.status)))break;
+                if(![...data.trades,...data.orig,...data.v3,...data.site].some(r=>['Open','Waiting'].includes(r.status)))break;
                 save('Settling');await wait(10000);continue;
               }
               if(wall()-lastSync>300000)await sync().catch(console.error);
@@ -485,7 +485,11 @@ jobs:
               for(const s of events)record(s);
               for(const s of BASE.splice(0)){if(s.v2First)record(s,data.orig,false);
                 // Ledger C (Dec 14 analysis rule; first call in the window that passes it): price >= 60c, model >= 70% on both timeframes, edge <= 5c (a bigger edge means the model is wrong).
-                if(s.entry>=0.6-1e-9&&s.sureOpen>=0.7&&s.evOpen<=0.05)record(s,data.v3,false);}
+                if(s.entry>=0.6-1e-9&&s.sureOpen>=0.7&&s.evOpen<=0.05)record(s,data.v3,false);
+                // Ledger D: the website's CONFIRMED V3 checks as shown on the site Dec 14 (ask>=60c, adjusted chance >=75% 15m / >=70% 5m,
+                // adjusted edge >=2c after fee, first eligible call per window). The site's 5m momentum/bid alignment check is not copied.
+                {const mid=s.bid!=null?(s.entry+s.bid)/2:null,adj=confirmProbability(s.sureOpen,mid,s.asset,s.minutes),ev=adj==null?null:adj-s.entry-s.entryFee;
+                 if(adj!=null&&s.entry>=0.6-1e-9&&adj>=(s.minutes===15?0.75:0.7)&&ev>=0.02-1e-9)record({...s,sureOpen:adj,rawProbability:s.sureOpen,evOpen:ev},data.site,false);}}
               ST.all.length=0;
               if(decisions.length||Date.now()-lastReport>=15000){save('Recording');lastReport=Date.now();}
               if(data.cycles%300===0){
