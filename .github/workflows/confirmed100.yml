@@ -41,6 +41,9 @@ jobs:
         if: matrix.part > 1
         run: cp "paper-session-$((${{ matrix.part }} - 1))/paper100.json" paper100.json
       - name: Run simulation
+        env:
+          PART: ${{ matrix.part }}
+          BRANCH: ${{ github.ref_name }}
         run: |
           cat > session-feeds.mjs <<'END_FILE'
           const COINS = { BTC: "BTC-USD", ETH: "ETH-USD", SOL: "SOL-USD", XRP: "XRP-USD" };
@@ -488,8 +491,8 @@ jobs:
           node paper100.mjs --test
           git config user.name "linecheck-paper-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           publish() { mkdir -p paper2000; [ -f paper100.json ] || return 0; cp paper100.json paper2000/session.json; cp "Confirmed 100.html" paper2000/report.html
-            git add paper2000; git diff --cached --quiet && return 0; git commit -qm "Paper \$2,000 session update (part ${{ matrix.part }})"
-            for i in 1 2 3; do git pull -q --rebase -X theirs origin "${{ github.ref_name }}" && git push -q origin HEAD:"${{ github.ref_name }}" && return 0; sleep 5; done; }
+            git add paper2000; git diff --cached --quiet && return 0; git commit -qm "Paper \$2,000 session update (part $PART)"
+            for i in 1 2 3; do git pull -q --rebase -X theirs origin "$BRANCH" && git push -q origin HEAD:"$BRANCH" && return 0; sleep 5; done; }
           ( while sleep 300; do publish || true; done ) & SAVER=$!
           node paper100.mjs || true
           kill $SAVER 2>/dev/null; publish || true
