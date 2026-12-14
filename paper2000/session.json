@@ -767,14 +767,14 @@
       "reason": "Starting price is estimated"
     },
     "XRP|5": {
-      "slug": "xrp-updown-5m-1797260700",
-      "side": "DOWN",
-      "at": 1797260834.829,
-      "prob": 0.7002572418579218,
-      "raw": 0.7088307121162352,
-      "mid": 0.675,
-      "edge": 0.01808124185792177,
-      "reason": "Adjusted edge below 2¢ after fees"
+      "slug": "xrp-updown-5m-1797261000",
+      "side": "UP",
+      "at": 1797261026.878,
+      "prob": 0.49490467075417377,
+      "raw": 0.5641351521654903,
+      "mid": 0.49,
+      "edge": -0.0075953292458262305,
+      "reason": "Starting price is estimated"
     },
     "SOL|5": {
       "slug": "sol-updown-5m-1797261000",
@@ -827,12 +827,12 @@
       "reason": "Starting price is estimated"
     }
   },
-  "cycles": 25080,
-  "checks": 721,
+  "cycles": 25224,
+  "checks": 722,
   "gaps": 4,
   "pid": 2459,
   "status": "Recording",
-  "updated": 1797261010993,
+  "updated": 1797261298938,
   "available": 2045.2419579588936,
   "realized": 45.24195795889371,
   "settled": 14,
@@ -1003,7 +1003,7 @@
       "rate": 0.05,
       "prob": 0.6657790474378925,
       "edge": 0.04388404743789252,
-      "status": "Open",
+      "status": "Won",
       "qty": 166.08674710801452,
       "fees": 2.0088192062714354,
       "levels": [
@@ -1014,7 +1014,9 @@
       ],
       "cost": 100,
       "filled": 1797260426869,
-      "bookTime": 1797260426802
+      "bookTime": 1797260426802,
+      "net": 66.08674710801452,
+      "settled": 1797261038790
     },
     {
       "slug": "btc-updown-15m-1797260400",
@@ -1127,7 +1129,7 @@
       "rate": 0.01,
       "prob": 0.8449191661012359,
       "edge": 0.0234431661012359,
-      "status": "Open",
+      "status": "Won",
       "qty": 120.56185568870269,
       "fees": 0.17165977837675955,
       "levels": [
@@ -1142,7 +1144,9 @@
       ],
       "cost": 100,
       "filled": 1797260862945,
-      "bookTime": 1797260862881
+      "bookTime": 1797260862881,
+      "net": 20.561855688702693,
+      "settled": 1797261128811
     },
     {
       "slug": "sol-updown-5m-1797261000",
@@ -1196,14 +1200,27 @@
       "cost": 100,
       "filled": 1797261010993,
       "bookTime": 1797261010935
+    },
+    {
+      "slug": "xrp-updown-5m-1797261000",
+      "key": "XRP|5",
+      "side": "UP",
+      "at": 1797261026878,
+      "end": 1797261300000,
+      "ask": 0.5,
+      "rate": 0.01,
+      "prob": 0.5641351521654903,
+      "edge": 0.06163515216549026,
+      "status": "Skipped",
+      "reason": "Stale, late or invalid book"
     }
   ],
   "origSummary": {
-    "available": 1563.5112923266392,
-    "realized": -36.488707673360665,
-    "settled": 4,
-    "wins": 2,
-    "open": 4,
-    "missed": 11
+    "available": 1850.1598951233566,
+    "realized": 50.15989512335655,
+    "settled": 6,
+    "wins": 4,
+    "open": 2,
+    "missed": 12
   }
 }
