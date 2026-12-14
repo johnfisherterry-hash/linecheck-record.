@@ -8,6 +8,7 @@ on:
         type: string
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: confirmed-100
   cancel-in-progress: false
@@ -28,7 +29,8 @@ jobs:
         env:
           SEED: ${{ inputs.checkpoint }}
         run: |
-          if [ -n "$SEED" ]; then printf '%s' "$SEED" > paper100.json; fi
+          if [ -n "$SEED" ]; then printf '%s' "$SEED" > paper100.json
+          elif [ -f paper2000/session.json ]; then cp paper2000/session.json paper100.json; echo "Resuming from saved branch session"; fi
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -394,11 +396,12 @@ jobs:
             assert(Math.abs(r.levels.reduce((s,[p,q])=>s+p*q,0)+r.fees-100)<1e-7);
             console.log('Full $100, depth, price cap, latency and fees passed');process.exit();
           }
-          const file='paper100.json',report='Confirmed 100.html',duration=24*3600000;
+          const file='paper100.json',report='Confirmed 100.html',duration=72*3600000;
           const session=fs.existsSync(file)?JSON.parse(fs.readFileSync(file)):null;
 
           await sync().catch(console.error);
           const data=session||{start:Date.now(),stop:Date.now()+duration,trades:[],first:{},cycles:0,checks:0,gaps:0};
+          data.stop=Math.max(data.stop,data.start+duration);
           data.pid=process.pid;ST.first=data.first;
           const cash=()=>2000+data.trades.reduce((v,r)=>v+(r.net??(['Open','Waiting'].includes(r.status)?-100:0)),0);
           const date=t=>new Date(t).toLocaleString('en-US',{timeZone:'America/New_York'}),usd=v=>v.toLocaleString('en-US',{style:'currency',currency:'USD'});
@@ -504,3 +507,11 @@ jobs:
             paper100.json
             Confirmed 100.html
           if-no-files-found: error
+      - name: Continue in a new run
+        if: matrix.part == 6 && !cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          st=$(node -e "const d=require('./paper100.json');console.log(Date.now()<d.stop+1800000&&!['Complete','Stopped'].includes(d.status)?'go':'done')")
+          echo "$st"; if [ "$st" = go ]; then gh workflow run confirmed100.yml --ref "$BRANCH" -R "$GITHUB_REPOSITORY"; fi
