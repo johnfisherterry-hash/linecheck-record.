@@ -73,7 +73,7 @@
       "prob": 0.8722365179511865,
       "raw": 0.8834540769077706,
       "edge": 0.025516517951186535,
-      "status": "Open",
+      "status": "Won",
       "qty": 116.77127426653044,
       "fees": 0.7444168734491318,
       "levels": [
@@ -84,7 +84,23 @@
       ],
       "cost": 100,
       "filled": 1797214726082,
-      "bookTime": 1797214726033
+      "bookTime": 1797214726033,
+      "net": 16.77127426653044,
+      "settled": 1797215500100
+    },
+    {
+      "slug": "xrp-updown-5m-1797215400",
+      "key": "XRP|5",
+      "side": "UP",
+      "at": 1797215478175,
+      "end": 1797215700000,
+      "ask": 0.89,
+      "rate": 0.01,
+      "prob": 0.9165314735765314,
+      "raw": 0.9180476249545221,
+      "edge": 0.025552473576531405,
+      "status": "Skipped",
+      "reason": "Insufficient depth within 1 cent"
     }
   ],
   "first": {
@@ -109,24 +125,24 @@
       "reason": "Starting price is estimated"
     },
     "XRP|5": {
-      "slug": "xrp-updown-5m-1797214800",
+      "slug": "xrp-updown-5m-1797215400",
       "side": "UP",
-      "at": 1797214810.014,
-      "prob": 0.7219431841174399,
-      "raw": 0.725641147056645,
-      "mid": 0.695,
-      "edge": 0.019843184117439894,
-      "reason": "Starting price is estimated"
+      "at": 1797215478.175,
+      "prob": 0.9165314735765314,
+      "raw": 0.9180476249545221,
+      "mid": 0.885,
+      "edge": 0.025552473576531405,
+      "reason": ""
     },
     "SOL|5": {
-      "slug": "sol-updown-5m-1797214800",
+      "slug": "sol-updown-5m-1797215400",
       "side": "UP",
-      "at": 1797214814.02,
-      "prob": 0.7196769517082818,
-      "raw": 0.7871774927792845,
-      "mid": 0.75,
-      "edge": -0.04214704829171818,
-      "reason": "Starting price is estimated"
+      "at": 1797215460.195,
+      "prob": 0.8070885446197411,
+      "raw": 0.8533637820208317,
+      "mid": 0.8200000000000001,
+      "edge": -0.02432245538025885,
+      "reason": "Adjusted edge below 2¢ after fees"
     },
     "ETH|15": {
       "slug": "eth-updown-15m-1797214500",
@@ -169,18 +185,18 @@
       "reason": "Starting price is estimated"
     }
   },
-  "cycles": 2255,
-  "checks": 76,
+  "cycles": 2406,
+  "checks": 80,
   "gaps": 0,
   "pid": 2433,
   "status": "Recording",
-  "updated": 1797215208121,
-  "available": 1935.7855090658131,
-  "realized": 35.785509065813045,
-  "settled": 2,
-  "wins": 2,
-  "open": 1,
-  "missed": 0,
-  "offset": 2,
+  "updated": 1797215510187,
+  "available": 2052.5567833323435,
+  "realized": 52.556783332343485,
+  "settled": 3,
+  "wins": 3,
+  "open": 0,
+  "missed": 1,
+  "offset": 3,
   "fresh": 8
 }
