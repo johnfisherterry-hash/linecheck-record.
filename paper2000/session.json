@@ -911,19 +911,19 @@
       "reason": "Starting price is estimated"
     }
   },
-  "cycles": 29902,
+  "cycles": 30046,
   "checks": 864,
   "gaps": 4,
   "pid": 2459,
   "status": "Recording",
-  "updated": 1797270661708,
+  "updated": 1797270949828,
   "available": 2045.2419579588936,
   "realized": 45.24195795889371,
   "settled": 14,
   "wins": 11,
   "open": 0,
   "missed": 31,
-  "offset": 2,
+  "offset": 0,
   "fresh": 8,
   "orig": [
     {
@@ -3851,7 +3851,7 @@
       "rate": 0.05,
       "prob": 0.6803816807903473,
       "edge": 0.02886168079034732,
-      "status": "Open",
+      "status": "Won",
       "qty": 163.39869281045753,
       "fees": 1.9607843137254903,
       "levels": [
@@ -3862,7 +3862,9 @@
       ],
       "cost": 100,
       "filled": 1797270329740,
-      "bookTime": 1797270329686
+      "bookTime": 1797270329686,
+      "net": 63.39869281045753,
+      "settled": 1797270945700
     },
     {
       "slug": "eth-updown-5m-1797270300",
@@ -3874,7 +3876,7 @@
       "rate": 0.01,
       "prob": 0.7059557886453474,
       "edge": 0.03374478864534732,
-      "status": "Open",
+      "status": "Won",
       "qty": 161.64961613610217,
       "fees": 0.3822379956166567,
       "levels": [
@@ -3889,7 +3891,9 @@
       ],
       "cost": 100,
       "filled": 1797270389792,
-      "bookTime": 1797270389743
+      "bookTime": 1797270389743,
+      "net": 61.64961613610217,
+      "settled": 1797270885659
     },
     {
       "slug": "btc-updown-15m-1797270300",
@@ -3977,15 +3981,30 @@
       "rate": 0.05,
       "prob": 0.7374567188561458,
       "edge": 0.03676171885614588,
-      "status": "Waiting"
+      "status": "Open",
+      "qty": 149.2757963111945,
+      "fees": 1.6779744346116023,
+      "levels": [
+        [
+          0.65,
+          20
+        ],
+        [
+          0.66,
+          129.2757963111945
+        ]
+      ],
+      "cost": 100,
+      "filled": 1797270663801,
+      "bookTime": 1797270663748
     }
   ],
   "origSummary": {
-    "available": 419.3600709457305,
-    "realized": -1080.6399290542695,
-    "settled": 63,
-    "wins": 31,
-    "open": 4,
+    "available": 744.4083798922902,
+    "realized": -955.5916201077098,
+    "settled": 65,
+    "wins": 33,
+    "open": 3,
     "missed": 94
   }
 }
