@@ -1,4 +1,4 @@
-name: Confirmed 100 paper only
+name: Confirmed 100 paper only ($2,000 start, results saved to branch)
 on:
   workflow_dispatch:
     inputs:
@@ -7,7 +7,7 @@ on:
         required: false
         type: string
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: confirmed-100
   cancel-in-progress: false
@@ -18,8 +18,11 @@ jobs:
     strategy:
       max-parallel: 1
       matrix:
-        part: [1, 2, 3]
+        part: [1, 2, 3, 4, 5, 6]
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
       - name: Resume paper session
         if: matrix.part == 1
         env:
@@ -388,27 +391,27 @@ jobs:
             assert(Math.abs(r.levels.reduce((s,[p,q])=>s+p*q,0)+r.fees-100)<1e-7);
             console.log('Full $100, depth, price cap, latency and fees passed');process.exit();
           }
-          const file='paper100.json',report='Confirmed 100.html',duration=8*3600000;
+          const file='paper100.json',report='Confirmed 100.html',duration=24*3600000;
           const session=fs.existsSync(file)?JSON.parse(fs.readFileSync(file)):null;
 
           await sync().catch(console.error);
           const data=session||{start:Date.now(),stop:Date.now()+duration,trades:[],first:{},cycles:0,checks:0,gaps:0};
           data.pid=process.pid;ST.first=data.first;
-          const cash=()=>1000+data.trades.reduce((v,r)=>v+(r.net??(['Open','Waiting'].includes(r.status)?-100:0)),0);
+          const cash=()=>2000+data.trades.reduce((v,r)=>v+(r.net??(['Open','Waiting'].includes(r.status)?-100:0)),0);
           const date=t=>new Date(t).toLocaleString('en-US',{timeZone:'America/New_York'}),usd=v=>v.toLocaleString('en-US',{style:'currency',currency:'USD'});
           function save(status){
             const rows=data.trades,done=rows.filter(r=>r.net!=null&&r.status!=='Void');
             Object.assign(data,{status,updated:Date.now(),available:cash(),realized:done.reduce((t,r)=>t+r.net,0),settled:done.length,wins:done.filter(r=>r.status==='Won').length,
               open:rows.filter(r=>r.status==='Open').length,missed:rows.filter(r=>r.status==='Skipped').length,offset});
             fs.writeFileSync(file+'.tmp',JSON.stringify(data,null,2));fs.renameSync(file+'.tmp',file);
-            const html=`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LineCheck • $100 paper session</title>
+            const html=`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LineCheck • $2,000 paper session</title>
             <style>body{background:#0c0e18;color:#eff1ff;font:16px/1.6 system-ui;max-width:1100px;margin:36px auto;padding:0 20px}b{color:#c0a6ff}section{display:flex;gap:24px;flex-wrap:wrap;background:#1b1e31;padding:22px;border-radius:15px}strong{display:block;font-size:24px}div{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}td,th{padding:10px;border-bottom:1px solid #303550}small,p{color:#b4bdd7}.Won{color:#51eac0}.Lost{color:#ff8090}</style>
             <b>LINECHECK &nbsp; / &nbsp; CONFIRMED V2 ONLY &nbsp; / &nbsp; PAPER</b><h1>$100 session · ${status}</h1>
             <p>Updated ${date(data.updated)} ET · Refresh this page to check. If the update is over a minute old during collection, the process may have stopped.</p>
             <section>${Object.entries({'Realized net':usd(data.realized),'Available cash':usd(data.available),'Won / settled':data.wins+' / '+data.settled,'Open':data.open,'Skipped':data.missed,'First candidates':data.checks}).map(([k,v])=>'<span>'+k+'<strong>'+v+'</strong></span>').join('')}</section>
             <p>${date(data.start)} through ${date(data.stop)} ET · ${data.fresh||0}/8 markets fresh on last scan · ${data.cycles} scans · ${data.gaps} gaps over 15s.</p>
             <div><table><tr><th>Signal ET</th><th>Market</th><th>Side</th><th>Forecast</th><th>Ask</th><th>Avg fill</th><th>Fee</th><th>Result</th><th>Net</th></tr>${rows.slice().reverse().map(r=>'<tr class="'+r.status+'">'+[date(r.at),r.key,r.side,(r.prob*100).toFixed(1)+'%',usd(r.ask),r.qty?usd((100-r.fees)/r.qty):'—',r.qty?usd(r.fees):'—',r.reason||r.status,r.net==null?'—':usd(r.net)].map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')}</table></div>
-            <p>${rows.length?'':'Waiting for a qualifying signal. '}$1,000 simulated starting balance. $100 including fees or skip. Two-second delay, one-cent price cap, held to settlement. No real orders. Rejected candidates are excluded. No promise of a profit.</p>`;
+            <p>${rows.length?'':'Waiting for a qualifying signal. '}$2,000 simulated starting balance. $100 including fees or skip. Two-second delay, one-cent price cap, held to settlement. No real orders. Rejected candidates are excluded. No promise of a profit.</p>`;
             fs.writeFileSync(report+'.tmp',html);fs.renameSync(report+'.tmp',report);
           }
           function record(s){
@@ -483,7 +486,13 @@ jobs:
           save(fs.existsSync('STOP-PAPER100.txt')?'Stopped':data.open?'Ended with pending results':'Complete');
           END_FILE
           node paper100.mjs --test
-          node paper100.mjs
+          git config user.name "linecheck-paper-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          publish() { mkdir -p paper2000; [ -f paper100.json ] || return 0; cp paper100.json paper2000/session.json; cp "Confirmed 100.html" paper2000/report.html
+            git add paper2000; git diff --cached --quiet && return 0; git commit -qm "Paper \$2,000 session update (part ${{ matrix.part }})"
+            for i in 1 2 3; do git pull -q --rebase -X theirs origin "${{ github.ref_name }}" && git push -q origin HEAD:"${{ github.ref_name }}" && return 0; sleep 5; done; }
+          ( while sleep 300; do publish || true; done ) & SAVER=$!
+          node paper100.mjs || true
+          kill $SAVER 2>/dev/null; publish || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
