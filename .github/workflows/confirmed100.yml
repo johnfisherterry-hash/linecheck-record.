@@ -454,6 +454,7 @@ jobs:
           while(Date.now()<data.stop+1800000){
             if(wall()>checkpoint&&!data.trades.some(r=>r.status==="Waiting")){save("Checkpoint");process.exit(0);}
             const t=Date.now();
+            if(t>=data.stop-600000&&data.trades.filter(r=>['Won','Lost'].includes(r.status)).length<100)data.stop+=3600000;
             if(fs.existsSync('STOP-PAPER100.txt')){save('Stopped');break;}
             try{
               if(t-lastPoll>30000){
