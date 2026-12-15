@@ -2271,13 +2271,13 @@
       "reason": "Starting price is estimated"
     },
     "SOL|5": {
-      "slug": "sol-updown-5m-1797351000",
+      "slug": "sol-updown-5m-1797351300",
       "side": "UP",
-      "at": 1797351005.497,
-      "prob": 0.4232424585813472,
-      "raw": 0.5471458386180656,
-      "mid": 0.505,
-      "edge": -0.08925654141865283,
+      "at": 1797351383.586,
+      "prob": 0.45800903506563617,
+      "raw": 0.5803003666397322,
+      "mid": 0.535,
+      "edge": -0.08447496493436386,
       "reason": "Starting price is estimated"
     },
     "ETH|15": {
@@ -2321,20 +2321,20 @@
       "reason": ""
     }
   },
-  "cycles": 69970,
-  "checks": 2091,
+  "cycles": 70118,
+  "checks": 2092,
   "gaps": 12,
   "pid": 2183,
   "status": "Recording",
-  "updated": 1797351119721,
+  "updated": 1797351415598,
   "available": 1791.6640248249732,
   "realized": -208.33597517502676,
   "settled": 47,
   "wins": 35,
   "open": 0,
   "missed": 65,
-  "offset": 0,
-  "fresh": 8,
+  "offset": -2,
+  "fresh": 6,
   "orig": [
     {
       "slug": "btc-updown-5m-1797260100",
@@ -23080,6 +23080,19 @@
       "edge": 0.04082942527600534,
       "status": "Skipped",
       "reason": "Insufficient cash"
+    },
+    {
+      "slug": "sol-updown-5m-1797351300",
+      "key": "SOL|5",
+      "side": "UP",
+      "at": 1797351383586,
+      "end": 1797351600000,
+      "ask": 0.54,
+      "rate": 0.01,
+      "prob": 0.5803003666397322,
+      "edge": 0.03781636663973213,
+      "status": "Skipped",
+      "reason": "Insufficient cash"
     }
   ],
   "origSummary": {
@@ -23088,7 +23101,7 @@
     "settled": 178,
     "wins": 95,
     "open": 0,
-    "missed": 1211
+    "missed": 1212
   },
   "v3": [
     {
@@ -34492,7 +34505,7 @@
       "rate": 0.05,
       "prob": 0.7723796057203195,
       "edge": 0.022759605720319504,
-      "status": "Open",
+      "status": "Won",
       "qty": 131.6872427983539,
       "fees": 1.234567901234568,
       "levels": [
@@ -34503,17 +34516,19 @@
       ],
       "cost": 100,
       "filled": 1797351017724,
-      "bookTime": 1797351017637
+      "bookTime": 1797351017637,
+      "net": 31.687242798353907,
+      "settled": 1797351375500
     }
   ],
   "v3Start": 1797279691660,
   "v3Summary": {
     "start": 1797279691660,
-    "available": 1100.6974961680478,
-    "realized": -799.3025038319522,
-    "settled": 287,
-    "wins": 209,
-    "open": 1,
+    "available": 1232.3847389664018,
+    "realized": -767.6152610335982,
+    "settled": 288,
+    "wins": 210,
+    "open": 0,
     "missed": 252
   },
   "site": [
