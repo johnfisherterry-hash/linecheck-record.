@@ -2213,13 +2213,13 @@
   ],
   "first": {
     "BTC|5": {
-      "slug": "btc-updown-5m-1797348600",
-      "side": "DOWN",
-      "at": 1797348603.739,
-      "prob": 0.5035873536889865,
-      "raw": 0.544325083037204,
-      "mid": 0.495,
-      "edge": -0.00891264631101345,
+      "slug": "btc-updown-5m-1797348900",
+      "side": "UP",
+      "at": 1797348903.672,
+      "prob": 0.5176660172089974,
+      "raw": 0.5703544931862033,
+      "mid": 0.505,
+      "edge": -0.004828982791002601,
       "reason": "Starting price is estimated"
     },
     "ETH|5": {
@@ -2293,19 +2293,19 @@
       "reason": ""
     }
   },
-  "cycles": 68761,
-  "checks": 2069,
+  "cycles": 68911,
+  "checks": 2070,
   "gaps": 12,
   "pid": 2183,
   "status": "Recording",
-  "updated": 1797348699494,
+  "updated": 1797348999545,
   "available": 1791.6640248249732,
   "realized": -208.33597517502676,
   "settled": 47,
   "wins": 35,
   "open": 0,
   "missed": 63,
-  "offset": 3,
+  "offset": 6,
   "fresh": 0,
   "orig": [
     {
@@ -22766,6 +22766,19 @@
       "edge": 0.03182508303720395,
       "status": "Skipped",
       "reason": "Insufficient cash"
+    },
+    {
+      "slug": "btc-updown-5m-1797348900",
+      "key": "BTC|5",
+      "side": "UP",
+      "at": 1797348903672,
+      "end": 1797349200000,
+      "ask": 0.51,
+      "rate": 0.05,
+      "prob": 0.5703544931862033,
+      "edge": 0.04785949318620334,
+      "status": "Skipped",
+      "reason": "Insufficient cash"
     }
   ],
   "origSummary": {
@@ -22774,7 +22787,7 @@
     "settled": 178,
     "wins": 95,
     "open": 0,
-    "missed": 1189
+    "missed": 1190
   },
   "v3": [
     {
@@ -34097,7 +34110,7 @@
       "rate": 0.05,
       "prob": 0.960709315257343,
       "edge": 0.027454315257342998,
-      "status": "Open",
+      "status": "Won",
       "qty": 106.67349016779448,
       "fees": 0.3269192422731805,
       "levels": [
@@ -34112,17 +34125,19 @@
       ],
       "cost": 100,
       "filled": 1797348265611,
-      "bookTime": 1797348264000
+      "bookTime": 1797348264000,
+      "net": 6.673490167794483,
+      "settled": 1797348793368
     }
   ],
   "v3Start": 1797279691660,
   "v3Summary": {
     "start": 1797279691660,
-    "available": 1094.0240060002534,
-    "realized": -805.9759939997467,
-    "settled": 286,
-    "wins": 208,
-    "open": 1,
+    "available": 1200.6974961680478,
+    "realized": -799.3025038319522,
+    "settled": 287,
+    "wins": 209,
+    "open": 0,
     "missed": 248
   },
   "site": [
