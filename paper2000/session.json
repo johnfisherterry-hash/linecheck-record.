@@ -2213,13 +2213,13 @@
   ],
   "first": {
     "BTC|5": {
-      "slug": "btc-updown-5m-1797348300",
+      "slug": "btc-updown-5m-1797348600",
       "side": "DOWN",
-      "at": 1797348307.393,
-      "prob": 0.4968370787671404,
-      "raw": 0.565083848406988,
-      "mid": 0.485,
-      "edge": -0.005657921232859598,
+      "at": 1797348603.739,
+      "prob": 0.5035873536889865,
+      "raw": 0.544325083037204,
+      "mid": 0.495,
+      "edge": -0.00891264631101345,
       "reason": "Starting price is estimated"
     },
     "ETH|5": {
@@ -2293,19 +2293,19 @@
       "reason": ""
     }
   },
-  "cycles": 68605,
-  "checks": 2068,
+  "cycles": 68761,
+  "checks": 2069,
   "gaps": 12,
   "pid": 2183,
   "status": "Recording",
-  "updated": 1797348387412,
+  "updated": 1797348699494,
   "available": 1791.6640248249732,
   "realized": -208.33597517502676,
   "settled": 47,
   "wins": 35,
   "open": 0,
   "missed": 63,
-  "offset": 0,
+  "offset": 3,
   "fresh": 0,
   "orig": [
     {
@@ -22753,6 +22753,19 @@
       "edge": 0.062588848406988,
       "status": "Skipped",
       "reason": "Insufficient cash"
+    },
+    {
+      "slug": "btc-updown-5m-1797348600",
+      "key": "BTC|5",
+      "side": "DOWN",
+      "at": 1797348603739,
+      "end": 1797348900000,
+      "ask": 0.5,
+      "rate": 0.05,
+      "prob": 0.544325083037204,
+      "edge": 0.03182508303720395,
+      "status": "Skipped",
+      "reason": "Insufficient cash"
     }
   ],
   "origSummary": {
@@ -22761,7 +22774,7 @@
     "settled": 178,
     "wins": 95,
     "open": 0,
-    "missed": 1188
+    "missed": 1189
   },
   "v3": [
     {
@@ -34055,7 +34068,7 @@
       "rate": 0.01,
       "prob": 0.885801452501646,
       "edge": 0.024597452501646005,
-      "status": "Open",
+      "status": "Won",
       "qty": 115.30609632764762,
       "fees": 0.13369619494656948,
       "levels": [
@@ -34070,7 +34083,9 @@
       ],
       "cost": 100,
       "filled": 1797348057493,
-      "bookTime": 1797348057412
+      "bookTime": 1797348057412,
+      "net": 15.306096327647623,
+      "settled": 1797348433304
     },
     {
       "slug": "btc-updown-15m-1797347700",
@@ -34103,11 +34118,11 @@
   "v3Start": 1797279691660,
   "v3Summary": {
     "start": 1797279691660,
-    "available": 978.7179096726056,
-    "realized": -821.2820903273944,
-    "settled": 285,
-    "wins": 207,
-    "open": 2,
+    "available": 1094.0240060002534,
+    "realized": -805.9759939997467,
+    "settled": 286,
+    "wins": 208,
+    "open": 1,
     "missed": 248
   },
   "site": [
@@ -39673,6 +39688,20 @@
       },
       "net": 32.39410699588478,
       "settled": 1797348343279
+    },
+    {
+      "slug": "eth-updown-15m-1797347700",
+      "key": "ETH|15",
+      "side": "UP",
+      "at": 1797348541556,
+      "end": 1797348600000,
+      "ask": 0.96,
+      "rate": 0.01,
+      "prob": 0.9804330316704704,
+      "raw": 0.999,
+      "edge": 0.020049031670470393,
+      "status": "Skipped",
+      "reason": "Stale, late or invalid book"
     }
   ],
   "siteStart": 1797287861848,
@@ -39683,7 +39712,7 @@
     "settled": 107,
     "wins": 85,
     "open": 0,
-    "missed": 109
+    "missed": 110
   },
   "r3Summary": {
     "rules": {
