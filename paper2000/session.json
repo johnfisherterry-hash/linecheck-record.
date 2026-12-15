@@ -1349,13 +1349,13 @@
       "reason": "Starting price is estimated"
     },
     "SOL|5": {
-      "slug": "sol-updown-5m-1797293400",
+      "slug": "sol-updown-5m-1797293700",
       "side": "DOWN",
-      "at": 1797293403.54,
-      "prob": 0.4394225650985681,
-      "raw": 0.556614962558164,
-      "mid": 0.52,
-      "edge": -0.09306843490143193,
+      "at": 1797293709.524,
+      "prob": 0.5894113098478675,
+      "raw": 0.6887967651650622,
+      "mid": 0.645,
+      "edge": -0.06286369015213253,
       "reason": "Starting price is estimated"
     },
     "ETH|15": {
@@ -1369,14 +1369,14 @@
       "reason": "Adjusted edge below 2¢ after fees"
     },
     "SOL|15": {
-      "slug": "sol-updown-15m-1797291900",
-      "side": "UP",
-      "at": 1797292533.256,
-      "prob": 0.8034864240814492,
-      "raw": 0.844397389869666,
-      "mid": 0.8214999999999999,
-      "edge": -0.01997673591855074,
-      "reason": "Adjusted edge below 2¢ after fees"
+      "slug": "sol-updown-15m-1797293700",
+      "side": "DOWN",
+      "at": 1797293807.563,
+      "prob": 0.64939460698956,
+      "raw": 0.7540555484457401,
+      "mid": 0.695,
+      "edge": -0.05270539301043998,
+      "reason": "Starting price is estimated"
     },
     "BTC|15": {
       "slug": "btc-updown-15m-1797292800",
@@ -1399,19 +1399,19 @@
       "reason": ""
     }
   },
-  "cycles": 41298,
-  "checks": 1206,
+  "cycles": 41452,
+  "checks": 1208,
   "gaps": 7,
   "pid": 2246,
   "status": "Recording",
-  "updated": 1797293579493,
+  "updated": 1797293887446,
   "available": 1834.597798028547,
   "realized": -165.40220197145308,
   "settled": 26,
   "wins": 19,
   "open": 0,
   "missed": 43,
-  "offset": 7,
+  "offset": 3,
   "fresh": 8,
   "orig": [
     {
@@ -10653,6 +10653,32 @@
       "edge": 0.027338199675552403,
       "status": "Skipped",
       "reason": "Insufficient cash"
+    },
+    {
+      "slug": "sol-updown-5m-1797293700",
+      "key": "SOL|5",
+      "side": "DOWN",
+      "at": 1797293709524,
+      "end": 1797294000000,
+      "ask": 0.65,
+      "rate": 0.01,
+      "prob": 0.6887967651650622,
+      "edge": 0.03652176516506214,
+      "status": "Skipped",
+      "reason": "Insufficient cash"
+    },
+    {
+      "slug": "sol-updown-15m-1797293700",
+      "key": "SOL|15",
+      "side": "DOWN",
+      "at": 1797293807563,
+      "end": 1797294600000,
+      "ask": 0.7,
+      "rate": 0.01,
+      "prob": 0.7540555484457401,
+      "edge": 0.05195554844574012,
+      "status": "Skipped",
+      "reason": "Insufficient cash"
     }
   ],
   "origSummary": {
@@ -10661,7 +10687,7 @@
     "settled": 178,
     "wins": 95,
     "open": 0,
-    "missed": 326
+    "missed": 328
   },
   "v3": [
     {
@@ -12710,6 +12736,19 @@
       "edge": 0.02773734535187895,
       "status": "Skipped",
       "reason": "Stale, late or invalid book"
+    },
+    {
+      "slug": "sol-updown-5m-1797293700",
+      "key": "SOL|5",
+      "side": "DOWN",
+      "at": 1797293809566,
+      "end": 1797294000000,
+      "ask": 0.88,
+      "rate": 0.01,
+      "prob": 0.9072001537423027,
+      "edge": 0.026144153742302667,
+      "status": "Skipped",
+      "reason": "Insufficient depth within 1 cent"
     }
   ],
   "v3Start": 1797279691660,
@@ -12720,7 +12759,7 @@
     "settled": 52,
     "wins": 32,
     "open": 0,
-    "missed": 43
+    "missed": 44
   },
   "site": [
     {
