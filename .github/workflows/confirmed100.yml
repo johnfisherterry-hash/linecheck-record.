@@ -410,7 +410,7 @@ jobs:
             const rows=data.trades,done=rows.filter(r=>r.net!=null&&r.status!=='Void');
             Object.assign(data,{status,updated:Date.now(),available:cash(),realized:done.reduce((t,r)=>t+r.net,0),settled:done.length,wins:done.filter(r=>r.status==='Won').length,
               open:rows.filter(r=>r.status==='Open').length,missed:rows.filter(r=>r.status==='Skipped').length,offset});
-            {const o=data.orig,od=o.filter(r=>r.net!=null&&r.status!=='Void');const v=data.v3,vd=v.filter(r=>r.net!=null&&r.status!=='Void');data.v3Summary={start:data.v3Start,available:cashOf(v),realized:vd.reduce((t,r)=>t+r.net,0),settled:vd.length,wins:vd.filter(r=>r.status==='Won').length,open:v.filter(r=>r.status==='Open').length,missed:v.filter(r=>r.status==='Skipped').length};{const v=data.site,vd=v.filter(r=>r.net!=null&&r.status!=='Void');data.siteSummary={start:data.siteStart,available:cashOf(v),realized:vd.reduce((t,r)=>t+r.net,0),settled:vd.length,wins:vd.filter(r=>r.status==='Won').length,open:v.filter(r=>r.status==='Open').length,missed:v.filter(r=>r.status==='Skipped').length};}data.origSummary={available:cashOf(o),realized:od.reduce((t,r)=>t+r.net,0),settled:od.length,wins:od.filter(r=>r.status==='Won').length,open:o.filter(r=>r.status==='Open').length,missed:o.filter(r=>r.status==='Skipped').length};}
+            {const o=data.orig,od=o.filter(r=>r.net!=null&&r.status!=='Void');const v=data.v3,vd=v.filter(r=>r.net!=null&&r.status!=='Void');data.v3Summary={start:data.v3Start,available:cashOf(v),realized:vd.reduce((t,r)=>t+r.net,0),settled:vd.length,wins:vd.filter(r=>r.status==='Won').length,open:v.filter(r=>r.status==='Open').length,missed:v.filter(r=>r.status==='Skipped').length};{const v=data.site,vd=v.filter(r=>r.net!=null&&r.status!=='Void');const r3d=vd.filter(r=>r.status!=='Void');data.r3Summary={rules:R3,settled:r3d.length,exits:r3d.filter(r=>r.r3).length,net:r3d.reduce((t,r)=>t+(r.r3?r.r3.net:r.net),0),holdNet:r3d.reduce((t,r)=>t+r.net,0),wins:r3d.filter(r=>(r.r3?r.r3.net:r.net)>0).length};data.siteSummary={start:data.siteStart,available:cashOf(v),realized:vd.reduce((t,r)=>t+r.net,0),settled:vd.length,wins:vd.filter(r=>r.status==='Won').length,open:v.filter(r=>r.status==='Open').length,missed:v.filter(r=>r.status==='Skipped').length};}data.origSummary={available:cashOf(o),realized:od.reduce((t,r)=>t+r.net,0),settled:od.length,wins:od.filter(r=>r.status==='Won').length,open:o.filter(r=>r.status==='Open').length,missed:o.filter(r=>r.status==='Skipped').length};}
             fs.writeFileSync(file+'.tmp',JSON.stringify(data,null,2));fs.renameSync(file+'.tmp',file);
             const html=`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LineCheck • $2,000 paper session</title>
             <style>body{background:#0c0e18;color:#eff1ff;font:16px/1.6 system-ui;max-width:1100px;margin:36px auto;padding:0 20px}b{color:#c0a6ff}section{display:flex;gap:24px;flex-wrap:wrap;background:#1b1e31;padding:22px;border-radius:15px}strong{display:block;font-size:24px}div{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}td,th{padding:10px;border-bottom:1px solid #303550}small,p{color:#b4bdd7}.Won{color:#51eac0}.Lost{color:#ff8090}</style>
@@ -421,6 +421,22 @@ jobs:
             <div><table><tr><th>Signal ET</th><th>Market</th><th>Side</th><th>Forecast</th><th>Ask</th><th>Avg fill</th><th>Fee</th><th>Result</th><th>Net</th></tr>${rows.slice().reverse().map(r=>'<tr class="'+r.status+'">'+[date(r.at),r.key,r.side,(r.prob*100).toFixed(1)+'%',usd(r.ask),r.qty?usd((100-r.fees)/r.qty):'—',r.qty?usd(r.fees):'—',r.reason||r.status,r.net==null?'—':usd(r.net)].map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')}</table></div>
             <p>${rows.length?'':'Waiting for a qualifying signal. '}$2,000 simulated starting balance. $100 including fees or skip. Two-second delay, one-cent price cap, held to settlement. No real orders. Rejected candidates are excluded. No promise of a profit.</p>`;
             fs.writeFileSync(report+'.tmp',html);fs.renameSync(report+'.tmp',report);
+          }
+          // R3 Early Exit Shadow on ledger D (john, Dec 15). Shadow only: ledger D's own result stays hold-to-settlement.
+          const R3={tp:0.85,cut:0.38,modelDrop:0.12,modelDropMinSec:90,timeExitSec:45,minBidSize:5};
+          function r3Check(r,now){
+            if(r.status!=='Open'||r.r3||!r.qty)return;
+            const x=LASTX[r.key];if(!x||x.slug!==r.slug||!x.fresh)return;
+            const s=r.side==='UP'?x.U:x.D,bid=s.b,left=(r.end-now)/1000;if(bid==null)return;
+            const mid=s.a!=null?(s.a+s.b)/2:null,adj=confirmProbability(s.sure,mid,x.asset,x.minutes);
+            let reason=null;
+            if(bid>=R3.tp-1e-9)reason='TP at '+Math.round(bid*100)+'¢';
+            else if(bid<=R3.cut+1e-9)reason='Cut at '+Math.round(bid*100)+'¢';
+            else if(adj!=null&&r.prob-adj>R3.modelDrop&&left>R3.modelDropMinSec)reason='Model edge flipped ('+Math.round(r.prob*100)+'%→'+Math.round(adj*100)+'%)';
+            else if(left<R3.timeExitSec)reason='Time exit at '+Math.round(bid*100)+'¢';
+            if(!reason)return;
+            const fee=r.rate*bid*(1-bid)*r.qty,proceeds=bid*r.qty-fee;
+            r.r3={reason,at:now,bid,left:Math.round(left),proceeds,net:proceeds-100,adj};
           }
           function record(s,list=data.trades,v2=true){
             if(list.some(r=>r.slug===s.slug)||s.tier!=='CONFIRMED'||(v2&&s.version!=='confirmed-v2'))return;
@@ -483,6 +499,7 @@ jobs:
               if(data.cycles===1||data.cycles%30===0)console.log("Paper only",data.cycles,"scans",data.fresh,"fresh markets",data.trades.length,"signals",data.stop,"deadline");
               if(lastScan&&Date.now()-lastScan>15000)data.gaps++;lastScan=Date.now();
               for(const s of events)record(s);
+              for(const r of data.site)r3Check(r,Date.now());
               for(const s of BASE.splice(0)){if(s.v2First)record(s,data.orig,false);
                 // Ledger C (Dec 14 analysis rule; first call in the window that passes it): price >= 60c, model >= 70% on both timeframes, edge <= 5c (a bigger edge means the model is wrong).
                 if(s.entry>=0.6-1e-9&&s.sureOpen>=0.7&&s.evOpen<=0.05)record(s,data.v3,false);
