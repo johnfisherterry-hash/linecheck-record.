@@ -520,7 +520,7 @@ jobs:
           END_FILE
           node paper100.mjs --test
           git config user.name "linecheck-paper-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          publish() { mkdir -p paper2000; [ -f paper100.json ] || return 0; cp paper100.json paper2000/session.json; cp "Confirmed 100.html" paper2000/report.html
+          publish() { mkdir -p paper2000; [ -f paper100.json ] || return 0; for f in record r3 reward reward2; do curl -sf --max-time 20 "https://linecheck-production-5bb37c19.up.railway.app/$f.json" -o "paper2000/site-$f.json.tmp" && mv "paper2000/site-$f.json.tmp" "paper2000/site-$f.json"; rm -f "paper2000/site-$f.json.tmp"; done; cp paper100.json paper2000/session.json; cp "Confirmed 100.html" paper2000/report.html
             git add paper2000; git diff --cached --quiet && return 0; git commit -qm "Paper \$2,000 session update (part $PART)"
             for i in 1 2 3; do git pull -q --rebase -X theirs origin "$BRANCH" && git push -q origin HEAD:"$BRANCH" && return 0; sleep 5; done; }
           ( while sleep 300; do publish || true; done ) & SAVER=$!
