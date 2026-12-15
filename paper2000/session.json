@@ -2545,23 +2545,23 @@
   ],
   "first": {
     "BTC|5": {
-      "slug": "btc-updown-5m-1797371400",
-      "side": "DOWN",
-      "at": 1797371595.816,
-      "prob": 0.5533018507153477,
-      "raw": 0.6064346045348272,
-      "mid": 0.535,
-      "edge": 0.0008818507153476179,
-      "reason": "Adjusted edge below 2¢ after fees"
+      "slug": "btc-updown-5m-1797371700",
+      "side": "UP",
+      "at": 1797371704.066,
+      "prob": 0.4929461277155576,
+      "raw": 0.5402370519657363,
+      "mid": 0.485,
+      "edge": -0.009548872284442367,
+      "reason": "Starting price is estimated"
     },
     "ETH|5": {
-      "slug": "eth-updown-5m-1797371100",
-      "side": "DOWN",
-      "at": 1797371103.814,
-      "prob": 0.6492286873254576,
-      "raw": 0.6933597120752832,
-      "mid": 0.665,
-      "edge": -0.022982312674542465,
+      "slug": "eth-updown-5m-1797371700",
+      "side": "UP",
+      "at": 1797371705.845,
+      "prob": 0.3932494267378494,
+      "raw": 0.5391462806073888,
+      "mid": 0.435,
+      "edge": -0.0492145732621506,
       "reason": "Starting price is estimated"
     },
     "XRP|5": {
@@ -2575,13 +2575,13 @@
       "reason": "Starting price is estimated"
     },
     "SOL|5": {
-      "slug": "sol-updown-5m-1797371100",
-      "side": "DOWN",
-      "at": 1797371199.864,
-      "prob": 0.851914120553661,
-      "raw": 0.8955693042036601,
-      "mid": 0.855,
-      "edge": -0.009289879446338984,
+      "slug": "sol-updown-5m-1797371700",
+      "side": "UP",
+      "at": 1797371704.066,
+      "prob": 0.3134526467402355,
+      "raw": 0.5017166366553151,
+      "mid": 0.395,
+      "edge": -0.08894735325976454,
       "reason": "Starting price is estimated"
     },
     "ETH|15": {
@@ -2625,20 +2625,20 @@
       "reason": ""
     }
   },
-  "cycles": 80185,
-  "checks": 2396,
+  "cycles": 80336,
+  "checks": 2399,
   "gaps": 13,
   "pid": 2470,
   "status": "Recording",
-  "updated": 1797371595818,
+  "updated": 1797371897885,
   "available": 1884.5354349252873,
   "realized": -115.46456507471262,
   "settled": 56,
   "wins": 43,
   "open": 0,
   "missed": 68,
-  "offset": -1,
-  "fresh": 8,
+  "offset": 2,
+  "fresh": 7,
   "orig": [
     {
       "slug": "btc-updown-5m-1797260100",
@@ -27349,6 +27349,45 @@
       "edge": 0.05401460453482719,
       "status": "Skipped",
       "reason": "Insufficient cash"
+    },
+    {
+      "slug": "btc-updown-5m-1797371700",
+      "key": "BTC|5",
+      "side": "UP",
+      "at": 1797371704066,
+      "end": 1797372000000,
+      "ask": 0.49,
+      "rate": 0.05,
+      "prob": 0.5402370519657363,
+      "edge": 0.03774205196573636,
+      "status": "Skipped",
+      "reason": "Insufficient cash"
+    },
+    {
+      "slug": "sol-updown-5m-1797371700",
+      "key": "SOL|5",
+      "side": "UP",
+      "at": 1797371704066,
+      "end": 1797372000000,
+      "ask": 0.4,
+      "rate": 0.01,
+      "prob": 0.5017166366553151,
+      "edge": 0.09931663665531505,
+      "status": "Skipped",
+      "reason": "Insufficient cash"
+    },
+    {
+      "slug": "eth-updown-5m-1797371700",
+      "key": "ETH|5",
+      "side": "UP",
+      "at": 1797371705845,
+      "end": 1797372000000,
+      "ask": 0.44,
+      "rate": 0.01,
+      "prob": 0.5391462806073888,
+      "edge": 0.09668228060738879,
+      "status": "Skipped",
+      "reason": "Insufficient cash"
     }
   ],
   "origSummary": {
@@ -27357,7 +27396,7 @@
     "settled": 178,
     "wins": 95,
     "open": 0,
-    "missed": 1516
+    "missed": 1519
   },
   "v3": [
     {
