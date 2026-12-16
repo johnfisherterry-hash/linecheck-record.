@@ -3219,7 +3219,7 @@
       "prob": 0.9084692526227484,
       "raw": 0.9125011678731684,
       "edge": 0.023189252622748353,
-      "status": "Open",
+      "status": "Won",
       "qty": 111.74495331854575,
       "fees": 0.5469915464942815,
       "levels": [
@@ -3230,7 +3230,9 @@
       ],
       "cost": 100,
       "filled": 1797412666996,
-      "bookTime": 1797412666872
+      "bookTime": 1797412666872,
+      "net": 11.744953318545754,
+      "settled": 1797413562695
     }
   ],
   "first": {
@@ -3255,24 +3257,24 @@
       "reason": "Starting price is estimated"
     },
     "XRP|5": {
-      "slug": "xrp-updown-5m-1797413100",
+      "slug": "xrp-updown-5m-1797413400",
       "side": "UP",
-      "at": 1797413105.131,
-      "prob": 0.5683106064199033,
-      "raw": 0.617798924584503,
-      "mid": 0.555,
-      "edge": 0.005846606419903221,
+      "at": 1797413432.957,
+      "prob": 0.6986672432747925,
+      "raw": 0.7285176489081022,
+      "mid": 0.67,
+      "edge": 0.01649124327479241,
       "reason": "Starting price is estimated"
     },
     "SOL|5": {
-      "slug": "sol-updown-5m-1797413100",
+      "slug": "sol-updown-5m-1797413400",
       "side": "UP",
-      "at": 1797413118.874,
-      "prob": 0.6141418731311871,
-      "raw": 0.7087089317201507,
-      "mid": 0.665,
-      "edge": -0.05806912686881297,
-      "reason": "Starting price is estimated"
+      "at": 1797413432.957,
+      "prob": 0.7205664154236288,
+      "raw": 0.8421484539246694,
+      "mid": 0.74,
+      "edge": -0.03130858457637124,
+      "reason": "Adjusted edge below 2¢ after fees"
     },
     "ETH|15": {
       "slug": "eth-updown-15m-1797412500",
@@ -3315,20 +3317,20 @@
       "reason": "Starting price is estimated"
     }
   },
-  "cycles": 101000,
-  "checks": 3050,
+  "cycles": 101149,
+  "checks": 3052,
   "gaps": 16,
   "pid": 2404,
   "status": "Recording",
-  "updated": 1797413310925,
-  "available": 2008.6431795581718,
-  "realized": 108.64317955817187,
-  "settled": 73,
-  "wins": 58,
-  "open": 1,
+  "updated": 1797413608846,
+  "available": 2120.3881328767175,
+  "realized": 120.38813287671762,
+  "settled": 74,
+  "wins": 59,
+  "open": 0,
   "missed": 82,
-  "offset": -8,
-  "fresh": 4,
+  "offset": -5,
+  "fresh": 8,
   "orig": [
     {
       "slug": "btc-updown-5m-1797260100",
@@ -36541,6 +36543,32 @@
       "edge": 0.036497931720150666,
       "status": "Skipped",
       "reason": "Insufficient cash"
+    },
+    {
+      "slug": "sol-updown-5m-1797413400",
+      "key": "SOL|5",
+      "side": "UP",
+      "at": 1797413432957,
+      "end": 1797413700000,
+      "ask": 0.75,
+      "rate": 0.01,
+      "prob": 0.8421484539246694,
+      "edge": 0.09027345392466941,
+      "status": "Skipped",
+      "reason": "Insufficient cash"
+    },
+    {
+      "slug": "xrp-updown-5m-1797413400",
+      "key": "XRP|5",
+      "side": "UP",
+      "at": 1797413432957,
+      "end": 1797413700000,
+      "ask": 0.68,
+      "rate": 0.01,
+      "prob": 0.7285176489081022,
+      "edge": 0.046341648908102176,
+      "status": "Skipped",
+      "reason": "Insufficient cash"
     }
   ],
   "origSummary": {
@@ -36549,7 +36577,7 @@
     "settled": 178,
     "wins": 95,
     "open": 0,
-    "missed": 2170
+    "missed": 2172
   },
   "v3": [
     {
@@ -58253,7 +58281,7 @@
       "rate": 0.05,
       "prob": 0.9125011678731684,
       "edge": 0.02722116787316837,
-      "status": "Open",
+      "status": "Won",
       "qty": 111.74495331854575,
       "fees": 0.5469915464942815,
       "levels": [
@@ -58264,7 +58292,9 @@
       ],
       "cost": 100,
       "filled": 1797412667037,
-      "bookTime": 1797412666882
+      "bookTime": 1797412666882,
+      "net": 11.744953318545754,
+      "settled": 1797413562696
     },
     {
       "slug": "eth-updown-15m-1797412500",
@@ -58355,7 +58385,7 @@
       "rate": 0.01,
       "prob": 0.8003558907107009,
       "edge": 0.028584890710700882,
-      "status": "Open",
+      "status": "Won",
       "qty": 132.3478480593943,
       "fees": 0.24563547486033518,
       "levels": [
@@ -58370,7 +58400,9 @@
       ],
       "cost": 100,
       "filled": 1797412882891,
-      "bookTime": 1797412882724
+      "bookTime": 1797412882724,
+      "net": 32.347848059394295,
+      "settled": 1797413352650
     },
     {
       "slug": "sol-updown-5m-1797412800",
@@ -58382,7 +58414,7 @@
       "rate": 0.01,
       "prob": 0.9708327172543928,
       "edge": 0.02035771725439284,
-      "status": "Open",
+      "status": "Won",
       "qty": 106.14902022672875,
       "fees": 0.058430784607696205,
       "levels": [
@@ -58397,7 +58429,9 @@
       ],
       "cost": 100,
       "filled": 1797412938916,
-      "bookTime": 1797412938788
+      "bookTime": 1797412938788,
+      "net": 6.1490202267287515,
+      "settled": 1797413352652
     },
     {
       "slug": "btc-updown-5m-1797413100",
@@ -58447,17 +58481,53 @@
       "edge": 0.02055828395709284,
       "status": "Skipped",
       "reason": "Insufficient depth within 1 cent"
+    },
+    {
+      "slug": "xrp-updown-5m-1797413400",
+      "key": "XRP|5",
+      "side": "UP",
+      "at": 1797413432957,
+      "end": 1797413700000,
+      "ask": 0.68,
+      "rate": 0.01,
+      "prob": 0.7285176489081022,
+      "edge": 0.046341648908102176,
+      "status": "Skipped",
+      "reason": "Insufficient depth within 1 cent"
+    },
+    {
+      "slug": "sol-updown-5m-1797413400",
+      "key": "SOL|5",
+      "side": "UP",
+      "at": 1797413470983,
+      "end": 1797413700000,
+      "ask": 0.82,
+      "rate": 0.01,
+      "prob": 0.856544004777186,
+      "edge": 0.035068004777186,
+      "status": "Open",
+      "qty": 120.27745603558289,
+      "fees": 0.1697114904662075,
+      "levels": [
+        [
+          0.83,
+          120.27745603558289
+        ]
+      ],
+      "cost": 100,
+      "filled": 1797413473190,
+      "bookTime": 1797413473092
     }
   ],
   "v3Start": 1797279691660,
   "v3Summary": {
     "start": 1797279691660,
-    "available": 1465.6005822967822,
-    "realized": 65.60058229678236,
-    "settled": 552,
-    "wins": 413,
-    "open": 6,
-    "missed": 486
+    "available": 1715.8424039014512,
+    "realized": 115.84240390145116,
+    "settled": 555,
+    "wins": 416,
+    "open": 4,
+    "missed": 487
   },
   "site": [
     {
@@ -70085,7 +70155,7 @@
       "prob": 0.9084692526227484,
       "raw": 0.9125011678731684,
       "edge": 0.023189252622748353,
-      "status": "Open",
+      "status": "Won",
       "qty": 111.74495331854575,
       "fees": 0.5469915464942815,
       "levels": [
@@ -70105,7 +70175,9 @@
         "proceeds": 97.74554556679834,
         "net": -2.2544544332016585,
         "adj": 0.9149838002640359
-      }
+      },
+      "net": 11.744953318545754,
+      "settled": 1797413562696
     },
     {
       "slug": "xrp-updown-5m-1797412800",
@@ -70118,7 +70190,7 @@
       "prob": 0.7937873767953257,
       "raw": 0.8003558907107009,
       "edge": 0.02201637679532572,
-      "status": "Open",
+      "status": "Won",
       "qty": 132.3478480593943,
       "fees": 0.24563547486033518,
       "levels": [
@@ -70142,7 +70214,9 @@
         "proceeds": 79.09107400029403,
         "net": -20.90892599970597,
         "adj": 0.6365404128862538
-      }
+      },
+      "net": 32.347848059394295,
+      "settled": 1797413352653
     },
     {
       "slug": "btc-updown-5m-1797413100",
@@ -70190,17 +70264,31 @@
       "edge": 0.020419646622297817,
       "status": "Skipped",
       "reason": "Insufficient depth within 1 cent"
+    },
+    {
+      "slug": "xrp-updown-5m-1797413400",
+      "key": "XRP|5",
+      "side": "UP",
+      "at": 1797413458826,
+      "end": 1797413700000,
+      "ask": 0.71,
+      "rate": 0.01,
+      "prob": 0.7334233391534627,
+      "raw": 0.7386538876918747,
+      "edge": 0.02136433915346273,
+      "status": "Skipped",
+      "reason": "Insufficient depth within 1 cent"
     }
   ],
   "siteStart": 1797287861848,
   "siteSummary": {
     "start": 1797287861848,
-    "available": 1921.1867823057837,
-    "realized": 221.1867823057836,
-    "settled": 224,
-    "wins": 175,
-    "open": 3,
-    "missed": 228
+    "available": 2165.2795836837236,
+    "realized": 265.2795836837237,
+    "settled": 226,
+    "wins": 177,
+    "open": 1,
+    "missed": 229
   },
   "r3Summary": {
     "rules": {
@@ -70211,10 +70299,10 @@
       "timeExitSec": 45,
       "minBidSize": 5
     },
-    "settled": 224,
-    "exits": 212,
-    "net": -532.4013092838771,
-    "holdNet": 221.1867823057836,
+    "settled": 226,
+    "exits": 214,
+    "net": -555.5646897167848,
+    "holdNet": 265.2795836837237,
     "wins": 109
   }
 }
