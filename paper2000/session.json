@@ -3063,43 +3063,43 @@
   ],
   "first": {
     "BTC|5": {
-      "slug": "btc-updown-5m-1797397500",
+      "slug": "btc-updown-5m-1797397800",
       "side": "UP",
-      "at": 1797397507.095,
-      "prob": 0.8283072889075939,
-      "raw": 0.8519035316927058,
-      "mid": 0.785,
-      "edge": 0.030012288907593828,
+      "at": 1797397805.17,
+      "prob": 0.4386576298495918,
+      "raw": 0.5129668636664989,
+      "mid": 0.435,
+      "edge": -0.013662370150408226,
       "reason": "Starting price is estimated"
     },
     "ETH|5": {
-      "slug": "eth-updown-5m-1797397500",
-      "side": "UP",
-      "at": 1797397507.095,
-      "prob": 0.7822073245923279,
-      "raw": 0.8695424704363471,
-      "mid": 0.765,
-      "edge": 0.010436324592327873,
-      "reason": "Starting price is estimated"
+      "slug": "eth-updown-5m-1797397800",
+      "side": "DOWN",
+      "at": 1797397945.201,
+      "prob": 0.7589394869959932,
+      "raw": 0.8027625720787882,
+      "mid": 0.755,
+      "edge": -0.00288451300400678,
+      "reason": "Adjusted edge below 2¢ after fees"
     },
     "XRP|5": {
-      "slug": "xrp-updown-5m-1797397500",
+      "slug": "xrp-updown-5m-1797397800",
       "side": "UP",
-      "at": 1797397505.127,
-      "prob": 0.5714550508115223,
-      "raw": 0.606406859243107,
-      "mid": 0.56,
-      "edge": -0.000995949188477693,
+      "at": 1797397805.17,
+      "prob": 0.4160275632043788,
+      "raw": 0.5064214977264733,
+      "mid": 0.42,
+      "edge": -0.016423436795621214,
       "reason": "Starting price is estimated"
     },
     "SOL|5": {
-      "slug": "sol-updown-5m-1797397500",
+      "slug": "sol-updown-5m-1797397800",
       "side": "UP",
-      "at": 1797397513.1,
-      "prob": 0.5417887547803892,
-      "raw": 0.6559048742008464,
-      "mid": 0.605,
-      "edge": -0.07059024521961076,
+      "at": 1797397807.167,
+      "prob": 0.3634902142265492,
+      "raw": 0.5637152975387192,
+      "mid": 0.44,
+      "edge": -0.08898478577345081,
       "reason": "Starting price is estimated"
     },
     "ETH|15": {
@@ -3143,19 +3143,19 @@
       "reason": "Starting price is estimated"
     }
   },
-  "cycles": 93195,
-  "checks": 2792,
+  "cycles": 93347,
+  "checks": 2796,
   "gaps": 15,
   "pid": 2176,
   "status": "Recording",
-  "updated": 1797397673135,
+  "updated": 1797397977217,
   "available": 2014.2152814942747,
   "realized": 14.215281494274791,
   "settled": 70,
   "wins": 55,
   "open": 0,
   "missed": 77,
-  "offset": -2,
+  "offset": -1,
   "fresh": 6,
   "orig": [
     {
@@ -33015,6 +33015,58 @@
       "edge": 0.043525874200846436,
       "status": "Skipped",
       "reason": "Insufficient cash"
+    },
+    {
+      "slug": "btc-updown-5m-1797397800",
+      "key": "BTC|5",
+      "side": "UP",
+      "at": 1797397805170,
+      "end": 1797398100000,
+      "ask": 0.44,
+      "rate": 0.05,
+      "prob": 0.5129668636664989,
+      "edge": 0.0606468636664989,
+      "status": "Skipped",
+      "reason": "Insufficient cash"
+    },
+    {
+      "slug": "xrp-updown-5m-1797397800",
+      "key": "XRP|5",
+      "side": "UP",
+      "at": 1797397805170,
+      "end": 1797398100000,
+      "ask": 0.43,
+      "rate": 0.01,
+      "prob": 0.5064214977264733,
+      "edge": 0.07397049772647328,
+      "status": "Skipped",
+      "reason": "Insufficient cash"
+    },
+    {
+      "slug": "sol-updown-5m-1797397800",
+      "key": "SOL|5",
+      "side": "UP",
+      "at": 1797397807167,
+      "end": 1797398100000,
+      "ask": 0.45,
+      "rate": 0.01,
+      "prob": 0.5637152975387192,
+      "edge": 0.11124029753871917,
+      "status": "Skipped",
+      "reason": "Insufficient cash"
+    },
+    {
+      "slug": "eth-updown-5m-1797397800",
+      "key": "ETH|5",
+      "side": "DOWN",
+      "at": 1797397945201,
+      "end": 1797398100000,
+      "ask": 0.76,
+      "rate": 0.01,
+      "prob": 0.8027625720787882,
+      "edge": 0.0409385720787882,
+      "status": "Skipped",
+      "reason": "Insufficient cash"
     }
   ],
   "origSummary": {
@@ -33023,7 +33075,7 @@
     "settled": 178,
     "wins": 95,
     "open": 0,
-    "missed": 1912
+    "missed": 1916
   },
   "v3": [
     {
@@ -51894,7 +51946,7 @@
       "rate": 0.01,
       "prob": 0.749700486796626,
       "edge": 0.03764148679662608,
-      "status": "Open",
+      "status": "Won",
       "qty": 140.4378008002146,
       "fees": 0.28916143184764187,
       "levels": [
@@ -51905,18 +51957,59 @@
       ],
       "cost": 100,
       "filled": 1797397553215,
-      "bookTime": 1797397553151
+      "bookTime": 1797397553151,
+      "net": 40.4378008002146,
+      "settled": 1797397879113
+    },
+    {
+      "slug": "sol-updown-15m-1797397200",
+      "key": "SOL|15",
+      "side": "UP",
+      "at": 1797397691140,
+      "end": 1797398100000,
+      "ask": 0.74,
+      "rate": 0.01,
+      "prob": 0.7710719750222479,
+      "edge": 0.0291479750222479,
+      "status": "Skipped",
+      "reason": "Insufficient depth within 1 cent"
+    },
+    {
+      "slug": "eth-updown-15m-1797397200",
+      "key": "ETH|15",
+      "side": "UP",
+      "at": 1797397711206,
+      "end": 1797398100000,
+      "ask": 0.81,
+      "rate": 0.01,
+      "prob": 0.8348339926625246,
+      "edge": 0.023294992662524508,
+      "status": "Skipped",
+      "reason": "Insufficient depth within 1 cent"
+    },
+    {
+      "slug": "eth-updown-5m-1797397800",
+      "key": "ETH|5",
+      "side": "DOWN",
+      "at": 1797397945201,
+      "end": 1797398100000,
+      "ask": 0.76,
+      "rate": 0.01,
+      "prob": 0.8027625720787882,
+      "edge": 0.0409385720787882,
+      "status": "Skipped",
+      "reason": "Insufficient depth within 1 cent"
     }
   ],
   "v3Start": 1797279691660,
   "v3Summary": {
     "start": 1797279691660,
-    "available": 834.6308232711622,
-    "realized": -965.3691767288379,
-    "settled": 475,
-    "wins": 348,
-    "open": 2,
-    "missed": 424
+    "available": 975.0686240713767,
+    "realized": -924.9313759286233,
+    "settled": 476,
+    "wins": 349,
+    "open": 1,
+    "missed": 427
   },
   "site": [
     {
