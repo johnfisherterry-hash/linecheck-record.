@@ -5415,13 +5415,13 @@
       "reason": "Adjusted probability below 75%"
     },
     "SOL|15": {
-      "slug": "sol-updown-15m-1797512400",
+      "slug": "sol-updown-15m-1797513300",
       "side": "UP",
-      "at": 1797512442.072,
-      "prob": 0.652357113075675,
-      "raw": 0.76926410138313,
+      "at": 1797513556.167,
+      "prob": 0.6545543563225721,
+      "raw": 0.780144907792741,
       "mid": 0.695,
-      "edge": -0.04974288692432494,
+      "edge": -0.04754564367742787,
       "reason": "Adjusted probability below 75%"
     },
     "BTC|15": {
@@ -5435,22 +5435,22 @@
       "reason": "Starting price is estimated"
     },
     "XRP|15": {
-      "slug": "xrp-updown-15m-1797512400",
+      "slug": "xrp-updown-15m-1797513300",
       "side": "UP",
-      "at": 1797512597.966,
-      "prob": 0.6990600773611012,
-      "raw": 0.7581073208985591,
-      "mid": 0.67,
-      "edge": 0.016884077361101157,
+      "at": 1797513506.282,
+      "prob": 0.7041369607805292,
+      "raw": 0.7599271364636152,
+      "mid": 0.675,
+      "edge": 0.02196096078052918,
       "reason": "Adjusted probability below 75%"
     }
   },
-  "cycles": 150975,
-  "checks": 4630,
+  "cycles": 151052,
+  "checks": 4632,
   "gaps": 22,
   "pid": 2344,
-  "status": "Recording",
-  "updated": 1797513468298,
+  "status": "Checkpoint",
+  "updated": 1797513624029,
   "available": 2486.8418929543896,
   "realized": 486.84189295438966,
   "settled": 129,
@@ -5458,7 +5458,7 @@
   "open": 0,
   "missed": 121,
   "offset": 1,
-  "fresh": 8,
+  "fresh": 6,
   "orig": [
     {
       "slug": "btc-updown-5m-1797260100",
@@ -59211,6 +59211,32 @@
       "edge": 0.020078204505911103,
       "status": "Skipped",
       "reason": "Insufficient cash"
+    },
+    {
+      "slug": "xrp-updown-15m-1797513300",
+      "key": "XRP|15",
+      "side": "UP",
+      "at": 1797513506282,
+      "end": 1797514200000,
+      "ask": 0.68,
+      "rate": 0.01,
+      "prob": 0.7599271364636152,
+      "edge": 0.07775113646361516,
+      "status": "Skipped",
+      "reason": "Insufficient cash"
+    },
+    {
+      "slug": "sol-updown-15m-1797513300",
+      "key": "SOL|15",
+      "side": "UP",
+      "at": 1797513556167,
+      "end": 1797514200000,
+      "ask": 0.7,
+      "rate": 0.01,
+      "prob": 0.780144907792741,
+      "edge": 0.07804490779274108,
+      "status": "Skipped",
+      "reason": "Insufficient cash"
     }
   ],
   "origSummary": {
@@ -59219,7 +59245,7 @@
     "settled": 178,
     "wins": 95,
     "open": 0,
-    "missed": 3750
+    "missed": 3752
   },
   "v3": [
     {
