@@ -7027,28 +7027,42 @@
       "edge": 0.02277345732605723,
       "status": "Skipped",
       "reason": "Insufficient depth within 1 cent"
+    },
+    {
+      "slug": "btc-updown-5m-1797608400",
+      "key": "BTC|5",
+      "side": "DOWN",
+      "at": 1797608600626,
+      "end": 1797608700000,
+      "ask": 0.59,
+      "rate": 0.05,
+      "prob": 0.6304454599328017,
+      "raw": 0.7659602763971312,
+      "edge": 0.028350459932801685,
+      "status": "Skipped",
+      "reason": "Insufficient depth within 1 cent"
     }
   ],
   "first": {
     "BTC|5": {
-      "slug": "btc-updown-5m-1797608100",
-      "side": "UP",
-      "at": 1797608140.648,
-      "prob": 0.502144313746599,
-      "raw": 0.5350617435295647,
-      "mid": 0.495,
-      "edge": -0.010355686253401043,
-      "reason": "Starting price is estimated"
+      "slug": "btc-updown-5m-1797608400",
+      "side": "DOWN",
+      "at": 1797608600.626,
+      "prob": 0.6304454599328017,
+      "raw": 0.7659602763971312,
+      "mid": 0.585,
+      "edge": 0.028350459932801685,
+      "reason": ""
     },
     "ETH|5": {
-      "slug": "eth-updown-5m-1797608100",
-      "side": "UP",
-      "at": 1797608138.643,
-      "prob": 0.45746115719707947,
-      "raw": 0.5736023325158064,
-      "mid": 0.495,
-      "edge": -0.04503884280292053,
-      "reason": "Starting price is estimated"
+      "slug": "eth-updown-5m-1797608400",
+      "side": "DOWN",
+      "at": 1797608540.602,
+      "prob": 0.580988311394338,
+      "raw": 0.6515460578333603,
+      "mid": 0.605,
+      "edge": -0.031390688605661944,
+      "reason": "Adjusted edge below 2¢ after fees"
     },
     "XRP|5": {
       "slug": "xrp-updown-5m-1797608100",
@@ -7061,14 +7075,14 @@
       "reason": "Starting price is estimated"
     },
     "SOL|5": {
-      "slug": "sol-updown-5m-1797608100",
-      "side": "UP",
-      "at": 1797608126.495,
-      "prob": 0.3708840477195966,
-      "raw": 0.5174608202313138,
-      "mid": 0.455,
-      "edge": -0.09159995228040342,
-      "reason": "Starting price is estimated"
+      "slug": "sol-updown-5m-1797608400",
+      "side": "DOWN",
+      "at": 1797608592.638,
+      "prob": 0.4664021476327426,
+      "raw": 0.6322329509490409,
+      "mid": 0.535,
+      "edge": -0.07608185236725741,
+      "reason": "Adjusted probability below 50%"
     },
     "ETH|15": {
       "slug": "eth-updown-15m-1797604200",
@@ -7111,19 +7125,19 @@
       "reason": ""
     }
   },
-  "cycles": 198280,
-  "checks": 6145,
+  "cycles": 198430,
+  "checks": 6148,
   "gaps": 29,
   "pid": 2346,
   "status": "Recording",
-  "updated": 1797608348695,
+  "updated": 1797608648789,
   "available": 2363.136684760846,
   "realized": 363.1366847608459,
   "settled": 175,
   "wins": 139,
   "open": 0,
-  "missed": 150,
-  "offset": 6,
+  "missed": 151,
+  "offset": 3,
   "fresh": 8,
   "orig": [
     {
@@ -80572,6 +80586,45 @@
       "edge": 0.022561743529564703,
       "status": "Skipped",
       "reason": "Insufficient cash"
+    },
+    {
+      "slug": "eth-updown-5m-1797608400",
+      "key": "ETH|5",
+      "side": "DOWN",
+      "at": 1797608540602,
+      "end": 1797608700000,
+      "ask": 0.61,
+      "rate": 0.01,
+      "prob": 0.6515460578333603,
+      "edge": 0.039167057833360296,
+      "status": "Skipped",
+      "reason": "Insufficient cash"
+    },
+    {
+      "slug": "sol-updown-5m-1797608400",
+      "key": "SOL|5",
+      "side": "DOWN",
+      "at": 1797608592638,
+      "end": 1797608700000,
+      "ask": 0.54,
+      "rate": 0.01,
+      "prob": 0.6322329509490409,
+      "edge": 0.08974895094904083,
+      "status": "Skipped",
+      "reason": "Insufficient cash"
+    },
+    {
+      "slug": "btc-updown-5m-1797608400",
+      "key": "BTC|5",
+      "side": "DOWN",
+      "at": 1797608600626,
+      "end": 1797608700000,
+      "ask": 0.59,
+      "rate": 0.05,
+      "prob": 0.7659602763971312,
+      "edge": 0.1638652763971312,
+      "status": "Skipped",
+      "reason": "Insufficient cash"
     }
   ],
   "origSummary": {
@@ -80580,7 +80633,7 @@
     "settled": 178,
     "wins": 95,
     "open": 0,
-    "missed": 5265
+    "missed": 5268
   },
   "v3": [
     {
