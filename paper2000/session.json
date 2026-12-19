@@ -7551,13 +7551,13 @@
   ],
   "first": {
     "BTC|5": {
-      "slug": "btc-updown-5m-1797642600",
+      "slug": "btc-updown-5m-1797642900",
       "side": "DOWN",
-      "at": 1797642603.35,
-      "prob": 0.4918248696094485,
-      "raw": 0.5330305528056465,
-      "mid": 0.485,
-      "edge": -0.010670130390551502,
+      "at": 1797642927.308,
+      "prob": 0.47552184887531906,
+      "raw": 0.55692991632742,
+      "mid": 0.46499999999999997,
+      "edge": -0.00693315112468091,
       "reason": "Starting price is estimated"
     },
     "ETH|5": {
@@ -7631,19 +7631,19 @@
       "reason": ""
     }
   },
-  "cycles": 215517,
-  "checks": 6661,
+  "cycles": 215664,
+  "checks": 6662,
   "gaps": 31,
   "pid": 2429,
   "status": "Recording",
-  "updated": 1797642921370,
+  "updated": 1797643215381,
   "available": 2155.527851693576,
   "realized": 155.52785169357588,
   "settled": 187,
   "wins": 147,
   "open": 0,
   "missed": 162,
-  "offset": -1,
+  "offset": 0,
   "fresh": 8,
   "orig": [
     {
@@ -87800,6 +87800,19 @@
       "edge": 0.0363913457626396,
       "status": "Skipped",
       "reason": "Insufficient cash"
+    },
+    {
+      "slug": "btc-updown-5m-1797642900",
+      "key": "BTC|5",
+      "side": "DOWN",
+      "at": 1797642927308,
+      "end": 1797643200000,
+      "ask": 0.47,
+      "rate": 0.05,
+      "prob": 0.55692991632742,
+      "edge": 0.07447491632741998,
+      "status": "Skipped",
+      "reason": "Insufficient cash"
     }
   ],
   "origSummary": {
@@ -87808,7 +87821,7 @@
     "settled": 178,
     "wins": 95,
     "open": 0,
-    "missed": 5781
+    "missed": 5782
   },
   "v3": [
     {
@@ -178257,7 +178270,7 @@
       "prob": 0.8050539376380377,
       "raw": 0.8363256884930576,
       "edge": 0.026198937638037656,
-      "status": "Open",
+      "status": "Won",
       "qty": 138.8320063307395,
       "fees": 1.429275505174963,
       "levels": [
@@ -178277,7 +178290,9 @@
         "proceeds": 87.25313933874315,
         "net": -12.746860661256846,
         "adj": 0.6731684296399556
-      }
+      },
+      "net": 38.83200633073949,
+      "settled": 1797642969295
     },
     {
       "slug": "xrp-updown-5m-1797642000",
@@ -178354,11 +178369,11 @@
   "siteStart": 1797287861848,
   "siteSummary": {
     "start": 1797287861848,
-    "available": 2188.3756742904106,
-    "realized": 288.3756742904104,
-    "settled": 794,
-    "wins": 617,
-    "open": 1,
+    "available": 2327.20768062115,
+    "realized": 327.20768062114996,
+    "settled": 795,
+    "wins": 618,
+    "open": 0,
     "missed": 633
   },
   "r3Summary": {
@@ -178370,10 +178385,10 @@
       "timeExitSec": 45,
       "minBidSize": 5
     },
-    "settled": 794,
-    "exits": 782,
-    "net": -2409.54633165867,
-    "holdNet": 288.3756742904104,
+    "settled": 795,
+    "exits": 783,
+    "net": -2422.293192319927,
+    "holdNet": 327.20768062114996,
     "wins": 365
   }
 }
