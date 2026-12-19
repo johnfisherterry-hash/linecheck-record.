@@ -8113,23 +8113,23 @@
       "reason": "Starting price is estimated"
     },
     "XRP|5": {
-      "slug": "xrp-updown-5m-1797676200",
+      "slug": "xrp-updown-5m-1797676800",
       "side": "UP",
-      "at": 1797676260.985,
-      "prob": 0.9105526058002262,
-      "raw": 0.9267581190869836,
-      "mid": 0.875,
-      "edge": 0.029496605800226228,
-      "reason": ""
+      "at": 1797676849.014,
+      "prob": 0.9155847578444369,
+      "raw": 0.9119150119794506,
+      "mid": 0.885,
+      "edge": 0.024605757844436922,
+      "reason": "Starting price is estimated"
     },
     "SOL|5": {
-      "slug": "sol-updown-5m-1797676200",
+      "slug": "sol-updown-5m-1797676500",
       "side": "UP",
-      "at": 1797676260.985,
-      "prob": 0.9092149306461333,
-      "raw": 0.9326081411384347,
-      "mid": 0.905,
-      "edge": -0.0016040693538666852,
+      "at": 1797676621.057,
+      "prob": 0.7582074620130818,
+      "raw": 0.8204904137898416,
+      "mid": 0.78,
+      "edge": -0.03345153798691828,
       "reason": "Adjusted edge below 2¢ after fees"
     },
     "ETH|15": {
@@ -8173,12 +8173,12 @@
       "reason": ""
     }
   },
-  "cycles": 232320,
-  "checks": 7154,
+  "cycles": 232470,
+  "checks": 7156,
   "gaps": 33,
   "pid": 2395,
   "status": "Recording",
-  "updated": 1797676581029,
+  "updated": 1797676881032,
   "available": 2107.9876462294346,
   "realized": 207.9876462294346,
   "settled": 198,
@@ -94751,6 +94751,32 @@
       "edge": 0.13810208494951806,
       "status": "Skipped",
       "reason": "Insufficient cash"
+    },
+    {
+      "slug": "sol-updown-5m-1797676500",
+      "key": "SOL|5",
+      "side": "UP",
+      "at": 1797676621057,
+      "end": 1797676800000,
+      "ask": 0.79,
+      "rate": 0.01,
+      "prob": 0.8204904137898416,
+      "edge": 0.02883141378984152,
+      "status": "Skipped",
+      "reason": "Insufficient cash"
+    },
+    {
+      "slug": "xrp-updown-5m-1797676800",
+      "key": "XRP|5",
+      "side": "UP",
+      "at": 1797676849014,
+      "end": 1797677100000,
+      "ask": 0.89,
+      "rate": 0.01,
+      "prob": 0.9119150119794506,
+      "edge": 0.02093601197945056,
+      "status": "Skipped",
+      "reason": "Insufficient cash"
     }
   ],
   "origSummary": {
@@ -94759,7 +94785,7 @@
     "settled": 178,
     "wins": 95,
     "open": 0,
-    "missed": 6274
+    "missed": 6276
   },
   "v3": [
     {
@@ -149526,6 +149552,32 @@
       "edge": 0.025239066348294214,
       "status": "Skipped",
       "reason": "Insufficient cash"
+    },
+    {
+      "slug": "sol-updown-5m-1797676500",
+      "key": "SOL|5",
+      "side": "UP",
+      "at": 1797676621057,
+      "end": 1797676800000,
+      "ask": 0.79,
+      "rate": 0.01,
+      "prob": 0.8204904137898416,
+      "edge": 0.02883141378984152,
+      "status": "Skipped",
+      "reason": "Insufficient cash"
+    },
+    {
+      "slug": "xrp-updown-5m-1797676800",
+      "key": "XRP|5",
+      "side": "UP",
+      "at": 1797676849014,
+      "end": 1797677100000,
+      "ask": 0.89,
+      "rate": 0.01,
+      "prob": 0.9119150119794506,
+      "edge": 0.02093601197945056,
+      "status": "Skipped",
+      "reason": "Insufficient cash"
     }
   ],
   "v3Start": 1797279691660,
@@ -149536,7 +149588,7 @@
     "settled": 861,
     "wins": 630,
     "open": 0,
-    "missed": 2364
+    "missed": 2366
   },
   "site": [
     {
@@ -191424,6 +191476,20 @@
         "net": -4.359728879298743,
         "adj": 0.9106096903264084
       }
+    },
+    {
+      "slug": "xrp-updown-5m-1797676800",
+      "key": "XRP|5",
+      "side": "UP",
+      "at": 1797676849014,
+      "end": 1797677100000,
+      "ask": 0.89,
+      "rate": 0.01,
+      "prob": 0.9155847578444369,
+      "raw": 0.9119150119794506,
+      "edge": 0.024605757844436922,
+      "status": "Skipped",
+      "reason": "Insufficient depth within 1 cent"
     }
   ],
   "siteStart": 1797287861848,
@@ -191434,7 +191500,7 @@
     "settled": 846,
     "wins": 655,
     "open": 2,
-    "missed": 709
+    "missed": 710
   },
   "r3Summary": {
     "rules": {
