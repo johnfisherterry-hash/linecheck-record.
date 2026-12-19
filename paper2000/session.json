@@ -8515,13 +8515,13 @@
       "reason": "Adjusted edge below 2¢ after fees"
     },
     "XRP|5": {
-      "slug": "xrp-updown-5m-1797717000",
+      "slug": "xrp-updown-5m-1797717300",
       "side": "UP",
-      "at": 1797717045.017,
-      "prob": 0.7971172535369114,
-      "raw": 0.7929219539912287,
-      "mid": 0.765,
-      "edge": 0.02534625353691141,
+      "at": 1797717305.108,
+      "prob": 0.43086973790309435,
+      "raw": 0.5056216589471995,
+      "mid": 0.435,
+      "edge": -0.011594262096905651,
       "reason": "Starting price is estimated"
     },
     "SOL|5": {
@@ -8575,20 +8575,20 @@
       "reason": "Starting price is estimated"
     }
   },
-  "cycles": 252538,
-  "checks": 7671,
+  "cycles": 252690,
+  "checks": 7672,
   "gaps": 36,
   "pid": 2355,
   "status": "Recording",
-  "updated": 1797717144993,
+  "updated": 1797717448977,
   "available": 2362.905909093656,
   "realized": 362.9059090936561,
   "settled": 209,
   "wins": 166,
   "open": 0,
   "missed": 184,
-  "offset": 5,
-  "fresh": 8,
+  "offset": 3,
+  "fresh": 6,
   "orig": [
     {
       "slug": "btc-updown-5m-1797260100",
@@ -101874,6 +101874,19 @@
       "edge": 0.02092112601874865,
       "status": "Skipped",
       "reason": "Insufficient cash"
+    },
+    {
+      "slug": "xrp-updown-5m-1797717300",
+      "key": "XRP|5",
+      "side": "UP",
+      "at": 1797717305108,
+      "end": 1797717600000,
+      "ask": 0.44,
+      "rate": 0.01,
+      "prob": 0.5056216589471995,
+      "edge": 0.06315765894719946,
+      "status": "Skipped",
+      "reason": "Insufficient cash"
     }
   ],
   "origSummary": {
@@ -101882,7 +101895,7 @@
     "settled": 178,
     "wins": 95,
     "open": 0,
-    "missed": 6791
+    "missed": 6792
   },
   "v3": [
     {
@@ -160224,6 +160237,19 @@
       "edge": 0.021150953991228648,
       "status": "Skipped",
       "reason": "Insufficient cash"
+    },
+    {
+      "slug": "xrp-updown-5m-1797717300",
+      "key": "XRP|5",
+      "side": "DOWN",
+      "at": 1797717371195,
+      "end": 1797717600000,
+      "ask": 0.66,
+      "rate": 0.01,
+      "prob": 0.709324814817983,
+      "edge": 0.047080814817983006,
+      "status": "Skipped",
+      "reason": "Insufficient cash"
     }
   ],
   "v3Start": 1797279691660,
@@ -160234,7 +160260,7 @@
     "settled": 861,
     "wins": 630,
     "open": 0,
-    "missed": 2639
+    "missed": 2640
   },
   "site": [
     {
@@ -205575,7 +205601,7 @@
       "prob": 0.8498497926463504,
       "raw": 0.8511769584750853,
       "edge": 0.028373792646350458,
-      "status": "Open",
+      "status": "Won",
       "qty": 120.9347254246095,
       "fees": 0.17417789757412405,
       "levels": [
@@ -205603,7 +205629,9 @@
         "proceeds": 81.97245932621053,
         "net": -18.027540673789474,
         "adj": 0.7168719281350137
-      }
+      },
+      "net": 20.934725424609496,
+      "settled": 1797717324828
     },
     {
       "slug": "xrp-updown-15m-1797716700",
@@ -205711,17 +205739,26 @@
       ],
       "cost": 100,
       "filled": 1797717119073,
-      "bookTime": 1797717118987
+      "bookTime": 1797717118987,
+      "r3": {
+        "reason": "Model edge flipped (70%→51%)",
+        "at": 1797717148911,
+        "bid": 0.48,
+        "left": 151,
+        "proceeds": 69.65227496200947,
+        "net": -30.34772503799053,
+        "adj": 0.5087384353945891
+      }
     }
   ],
   "siteStart": 1797287861848,
   "siteSummary": {
     "start": 1797287861848,
-    "available": 1831.2888165337433,
-    "realized": 231.28881653374327,
-    "settled": 914,
-    "wins": 708,
-    "open": 4,
+    "available": 1952.2235419583528,
+    "realized": 252.22354195835277,
+    "settled": 915,
+    "wins": 709,
+    "open": 3,
     "missed": 782
   },
   "r3Summary": {
@@ -205733,10 +205770,10 @@
       "timeExitSec": 45,
       "minBidSize": 5
     },
-    "settled": 914,
-    "exits": 901,
-    "net": -2771.047024351029,
-    "holdNet": 231.28881653374327,
+    "settled": 915,
+    "exits": 902,
+    "net": -2789.0745650248186,
+    "holdNet": 252.22354195835277,
     "wins": 420
   }
 }
